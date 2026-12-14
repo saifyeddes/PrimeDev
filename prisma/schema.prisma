@@ -1,0 +1,260 @@
+// PrimeDev database schema (PostgreSQL, hosted on Supabase).
+// DATABASE_URL is the connection string used by the app (pooled),
+// DIRECT_URL is used by `prisma db push` / migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Admin accounts
+// ---------------------------------------------------------------------------
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue: services shown on the Academic Support page and their pricing.
+// Every label is stored in the three languages so the team can edit them.
+// ---------------------------------------------------------------------------
+
+model ServiceItem {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  // INTERNSHIP | PFE | WRITING | TECHNICAL
+  category    String
+  nameFr      String
+  nameEn      String
+  nameAr      String
+  // FIXED | PER_PAGE | ON_QUOTE
+  pricingUnit String  @default("ON_QUOTE")
+  price       Float?
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  quotations Quotation[]
+}
+
+model Package {
+  id            String  @id @default(cuid())
+  key           String  @unique
+  nameFr        String
+  nameEn        String
+  nameAr        String
+  descriptionFr String
+  descriptionEn String
+  descriptionAr String
+  // One inclusion per line
+  inclusionsFr  String
+  inclusionsEn  String
+  inclusionsAr  String
+  price         Float?
+  // Show "from <price>" on the public page. When false the page invites a quote.
+  showPrice     Boolean @default(false)
+  highlighted   Boolean @default(false)
+  active        Boolean @default(true)
+  sortOrder     Int     @default(0)
+}
+
+// Single row (id = "default") holding the quotation calculator settings.
+model PricingSettings {
+  id                 String @id @default("default")
+  currency           String @default("TND")
+  defaultPerPage     Float  @default(5)
+  minimumPrice       Float  @default(30)
+  complexityLow      Float  @default(1)
+  complexityMedium   Float  @default(1.25)
+  complexityHigh     Float  @default(1.5)
+  // Deadline urgency: fewer than `urgentDays` days -> urgentMultiplier, etc.
+  urgentDays         Int    @default(3)
+  urgentMultiplier   Float  @default(1.5)
+  fastDays           Int    @default(7)
+  fastMultiplier     Float  @default(1.2)
+  quoteValidityDays  Int    @default(10)
+}
+
+model Promotion {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  label     String
+  // PERCENT | FIXED
+  type      String    @default("PERCENT")
+  value     Float
+  active    Boolean   @default(true)
+  validFrom DateTime?
+  validTo   DateTime?
+  createdAt DateTime  @default(now())
+
+  quotations Quotation[]
+}
+
+model Specialist {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  domains   String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  requests AcademicRequest[]
+}
+
+// ---------------------------------------------------------------------------
+// Student requests
+// ---------------------------------------------------------------------------
+
+model AcademicRequest {
+  id                     String    @id @default(cuid())
+  reference              String    @unique
+  fullName               String
+  email                  String
+  phone                  String
+  university             String
+  academicLevel          String
+  specialty              String
+  reportType             String
+  domain                 String
+  service                String
+  pageCount              Int?
+  deadline               DateTime
+  // Language of the document: fr | en | ar
+  documentLanguage       String
+  // Language the student used on the site; used for every email we send them.
+  locale                 String    @default("fr")
+  description            String
+  additionalInstructions String?
+  // NEW | UNDER_REVIEW | QUOTATION_SENT | ACCEPTED | IN_PROGRESS |
+  // AWAITING_FEEDBACK | COMPLETED | CANCELLED
+  status                 String    @default("NEW")
+  progress               Int       @default(0)
+  specialistId           String?
+  specialist             Specialist? @relation(fields: [specialistId], references: [id], onDelete: SetNull)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  files      RequestFile[]
+  notes      RequestNote[]
+  quotations Quotation[]
+  payments   Payment[]
+  messages   RequestMessage[]
+  history    StatusChange[]
+
+  @@index([status])
+  @@index([domain])
+  @@index([reportType])
+  @@index([deadline])
+}
+
+model RequestFile {
+  id           String          @id @default(cuid())
+  requestId    String
+  request      AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  originalName String
+  storedName   String
+  mimeType     String
+  size         Int
+  createdAt    DateTime        @default(now())
+  blob         RequestFileBlob?
+}
+
+/// File contents, kept apart from RequestFile so listings never load them.
+/// Used when UPLOAD_STORAGE="database" (hosting without a persistent disk).
+model RequestFileBlob {
+  fileId String      @id
+  file   RequestFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  data   Bytes
+}
+
+model RequestNote {
+  id        String          @id @default(cuid())
+  requestId String
+  request   AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  author    String
+  body      String
+  createdAt DateTime        @default(now())
+}
+
+model Quotation {
+  id            String          @id @default(cuid())
+  number        String          @unique
+  // Public token used in the link the student opens to view / accept.
+  token         String          @unique
+  requestId     String
+  request       AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  serviceItemId String?
+  serviceItem   ServiceItem?    @relation(fields: [serviceItemId], references: [id], onDelete: SetNull)
+  promotionId   String?
+  promotion     Promotion?      @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  title         String
+  pageCount     Int?
+  // LOW | MEDIUM | HIGH
+  complexity    String          @default("MEDIUM")
+  basePrice     Float
+  complexityMul Float           @default(1)
+  urgencyMul    Float           @default(1)
+  subtotal      Float
+  discount      Float           @default(0)
+  total         Float
+  currency      String
+  message       String?
+  validUntil    DateTime?
+  // DRAFT | SENT | ACCEPTED | DECLINED
+  status        String          @default("DRAFT")
+  sentAt        DateTime?
+  respondedAt   DateTime?
+  createdAt     DateTime        @default(now())
+}
+
+model Payment {
+  id        String          @id @default(cuid())
+  requestId String
+  request   AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  amount    Float
+  currency  String
+  method    String
+  reference String?
+  note      String?
+  paidAt    DateTime        @default(now())
+}
+
+model RequestMessage {
+  id        String          @id @default(cuid())
+  requestId String
+  request   AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  subject   String
+  body      String
+  sentBy    String
+  delivered Boolean         @default(false)
+  createdAt DateTime        @default(now())
+}
+
+model StatusChange {
+  id         String          @id @default(cuid())
+  requestId  String
+  request    AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  by         String
+  createdAt  DateTime        @default(now())
+}
+
+// Support plans sold by duration (e.g. 1 month = 200 TND). Shown on the homepage.
+model SupportPlan {
+  id          String  @id @default(cuid())
+  months      Int     @unique
+  price       Float
+  highlighted Boolean @default(false)
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+}

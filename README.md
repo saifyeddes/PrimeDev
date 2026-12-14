@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PrimeDev
 
-## Getting Started
+Site PrimeDev avec la division **PrimeDev Academic Support** (accompagnement rapports de stage et PFE).
 
-First, run the development server:
+Stack : Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Prisma 6 (SQLite en local) · e-mails via Resend.
 
-```bash
+## Démarrer en local
+
+```powershell
+npm install
+copy .env.example .env   # puis remplir SESSION_SECRET et ADMIN_PASSWORD
+npm run setup            # crée la base et insère services, formules, tarifs et le compte admin
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Site : http://localhost:3000 (redirige vers `/fr`)
+- Administration : http://localhost:3000/fr/admin (identifiants `ADMIN_EMAIL` / `ADMIN_PASSWORD` du `.env`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sans `RESEND_API_KEY`, les e-mails ne partent pas : ils sont enregistrés dans `storage/outbox/*.html` pour être relus dans un navigateur.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Langues (FR par défaut)
 
-## Learn More
+- Toutes les pages sont sous `/fr`, `/en` ou `/ar`. `/` et toute URL sans langue redirigent vers `/fr`.
+- Le sélecteur FR | EN | AR enregistre le choix dans le cookie `PRIMEDEV_LOCALE` (1 an). Les visites suivantes s'ouvrent dans cette langue.
+- La langue du navigateur n'est jamais utilisée. Sans cookie, c'est toujours le français.
+- L'arabe active `dir="rtl"` uniquement quand il est choisi.
+- Textes : `src/i18n/dictionaries/{fr,en,ar}.ts`. Routage : `src/proxy.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Academic Support
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Fonction | Où |
+| --- | --- |
+| Section page d'accueil | `src/components/AcademicHighlight.tsx` |
+| Page services + formules | `/[lang]/academic-support` |
+| Formulaire de demande | `/[lang]/academic-support/request` → `POST /api/academic-requests` |
+| Devis côté étudiant (accepter / refuser) | `/[lang]/academic-support/quote/[token]` |
+| Administration | `/[lang]/admin` (tableau de bord, demandes, tarifs, formules, promotions, spécialistes) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+À la soumission : référence unique (`PDA-AAMMJJ-XXXXX`), enregistrement en base, fichiers stockés hors de `/public` (`storage/uploads`, téléchargeables uniquement par un admin connecté), e-mail à l'équipe (`TEAM_EMAIL`) et e-mail de confirmation à l'étudiant dans sa langue.
 
-## Deploy on Vercel
+**Aucun prix n'est codé en dur.** Les prix des services (sur devis / prix fixe / par page), des formules, les coefficients de complexité et de délai, le prix minimum, la devise et les promotions sont modifiables dans l'administration. Un devis est calculé ainsi, et chaque valeur peut être corrigée à la main :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+total = max(prix minimum, prix de base × coef. complexité × coef. délai) − promotion − remise
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production
+
+1. Passer `provider = "postgresql"` dans `prisma/schema.prisma` et mettre une URL Postgres dans `DATABASE_URL`.
+2. Définir `APP_URL`, `SESSION_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (domaine vérifié chez Resend) et `TEAM_EMAIL`.
+3. Les fichiers envoyés sont écrits sur disque (`UPLOAD_DIR`) : prévoir un disque persistant.
+4. `npm run build` puis `npm start`.

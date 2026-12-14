@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Cairo, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { dirFor, isLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n";
+import "../globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo" });
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  const d = getDictionary(lang);
+  return {
+    title: { default: d.meta.siteTitle, template: `%s · ${d.meta.siteTitle}` },
+    description: d.meta.homeDescription,
+    alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
+  };
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return (
+    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${jakarta.variable} ${cairo.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        {children}
+      </body>
+    </html>
+  );
+}
