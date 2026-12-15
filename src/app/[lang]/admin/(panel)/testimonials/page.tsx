@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n";
+import { formatDate, getDictionary } from "@/i18n";
 import { prisma } from "@/lib/db";
 import { deleteTestimonial, saveTestimonial } from "../../actions";
 
@@ -25,11 +25,11 @@ export default async function TestimonialsPage({ params }: PageProps<"/[lang]/ad
           <span className={`rounded-full px-2.5 py-0.5 font-semibold ${x.published ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
             {x.published ? a.published : a.pending}
           </span>
-          <span className="text-slate-500">{x.request ? `${x.request.reference} · ${x.request.fullName}` : a.addedByAdmin}</span>
+          <span className="text-slate-500">{x.request ? `${x.request.reference} · ${x.request.fullName}` : formatDate(x.createdAt, lang, true)}</span>
         </div>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="label">{r.name}<input name="name" required maxLength={60} defaultValue={x?.name} className="input mt-1" /></label>
+        <label className="label">{r.name}<input name="name" maxLength={60} placeholder={r.anonymous} defaultValue={x?.name ?? ""} className="input mt-1" /></label>
         <label className="label">{r.detail}<input name="detail" maxLength={80} defaultValue={x?.detail ?? ""} className="input mt-1" /></label>
         <label className="label">
           {r.rating}

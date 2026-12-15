@@ -267,12 +267,13 @@ model SupportPlan {
   sortOrder   Int     @default(0)
 }
 
-// Student reviews. Sent from /avis (linked to a request) or added by the admin; shown once published.
+// Reviews. Sent from the homepage (rating and text only) or added by the admin; shown once published.
 model Testimonial {
   id        String           @id @default(cuid())
   requestId String?          @unique
   request   AcademicRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
-  name      String
+  // Empty when the review was sent from the site: the admin can add a first name.
+  name      String?
   detail    String?
   text      String
   rating    Int

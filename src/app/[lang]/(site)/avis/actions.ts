@@ -2,40 +2,29 @@
 
 import { prisma } from "@/lib/db";
 
-type Values = { reference: string; name: string; detail: string; rating: string; text: string };
-type ReviewError = "invalid" | "reference" | "duplicate";
+type Values = { rating: string; text: string };
+type ReviewError = "invalid" | "busy";
 export type ReviewState = { status: "idle" } | { status: "done" } | { status: "error"; error: ReviewError; values: Values };
 
-/** A student sends a review. It stays hidden until the admin publishes it. */
+/** The form is open to everyone, so a flood of messages stops here instead of filling the admin. */
+const MAX_PENDING_PER_HOUR = 30;
+
+/** A visitor sends a review. It stays hidden until the admin publishes it. */
 export async function submitReview(_: ReviewState, fd: FormData): Promise<ReviewState> {
   // Honeypot: bots fill every field.
   if (String(fd.get("website") ?? "")) return { status: "done" };
 
-  const get = (key: string, max: number) => String(fd.get(key) ?? "").trim().slice(0, max);
   const values: Values = {
-    reference: get("reference", 20).toUpperCase(),
-    name: get("name", 60),
-    detail: get("detail", 80),
-    rating: get("rating", 1),
-    text: get("text", 600),
+    rating: String(fd.get("rating") ?? "").slice(0, 1),
+    text: String(fd.get("text") ?? "").trim().slice(0, 600),
   };
-  const fail = (error: ReviewError): ReviewState => ({ status: "error", error, values });
-  if (!values.name || values.text.length < 10 || !/^[1-5]$/.test(values.rating)) return fail("invalid");
+  if (values.text.length < 10 || !/^[1-5]$/.test(values.rating)) return { status: "error", error: "invalid", values };
 
-  const request = await prisma.academicRequest.findUnique({
-    where: { reference: values.reference },
-    select: { id: true, testimonial: { select: { id: true } } },
+  const pending = await prisma.testimonial.count({
+    where: { published: false, createdAt: { gte: new Date(Date.now() - 3_600_000) } },
   });
-  if (!request) return fail("reference");
-  if (request.testimonial) return fail("duplicate");
-  await prisma.testimonial.create({
-    data: {
-      requestId: request.id,
-      name: values.name,
-      detail: values.detail || null,
-      text: values.text,
-      rating: Number(values.rating),
-    },
-  });
+  if (pending >= MAX_PENDING_PER_HOUR) return { status: "error", error: "busy", values };
+
+  await prisma.testimonial.create({ data: { text: values.text, rating: Number(values.rating) } });
   return { status: "done" };
 }

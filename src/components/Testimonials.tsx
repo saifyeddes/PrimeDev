@@ -3,7 +3,7 @@ import { t, type Dictionary } from "@/i18n";
 import Reveal from "./Reveal";
 import ReviewForm from "./ReviewForm";
 
-type Testimonial = { id: string; name: string; detail: string | null; text: string; rating: number };
+type Testimonial = { id: string; name: string | null; detail: string | null; text: string; rating: number };
 
 function Stars({ rating, label }: { rating: number; label: string }) {
   return (
@@ -19,7 +19,7 @@ function Stars({ rating, label }: { rating: number; label: string }) {
 
 const layouts: Record<number, string> = { 1: "max-w-xl", 2: "max-w-4xl md:grid-cols-2" };
 
-/** Student reviews published by the admin. The form to send one is right below. */
+/** Student reviews published by the admin. The form opens from the button below. */
 export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dictionary; items: Testimonial[] }) {
   const r = d.reviews;
   return (
@@ -42,10 +42,10 @@ export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dict
                   <blockquote className="mt-4 flex-1 leading-relaxed break-words whitespace-pre-line text-slate-700">{x.text}</blockquote>
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-800 font-bold text-white" aria-hidden>
-                      {Array.from(x.name)[0]?.toUpperCase()}
+                      {x.name ? Array.from(x.name)[0].toUpperCase() : "★"}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate font-semibold text-slate-900">{x.name}</span>
+                      <span className="block truncate font-semibold text-slate-900">{x.name ?? r.anonymous}</span>
                       {x.detail && <span className="block truncate text-sm text-slate-500">{x.detail}</span>}
                     </span>
                   </figcaption>
@@ -57,7 +57,6 @@ export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dict
 
         <Reveal delay={120}>
           <div className="mx-auto mt-12 max-w-2xl">
-            {items.length > 0 && <h3 className="mb-6 text-center text-2xl font-bold text-slate-900">{r.formTitle}</h3>}
             <ReviewForm lang={lang} d={d} />
           </div>
         </Reveal>
