@@ -12,7 +12,8 @@ export default function CtaBand({ href, title, text, cta }: { href: string; titl
           <div className="relative">
             <h2 className="mx-auto max-w-2xl text-3xl font-bold sm:text-4xl">{title}</h2>
             <p className="mt-3 text-brand-100">{text}</p>
-            <Link href={href} className="btn-accent group mt-8 rounded-full px-8 py-3.5 text-base shadow-lg shadow-accent-500/30">
+            <Link href={href} className="btn glow-cta group mt-10 rounded-full px-8 py-3.5 text-base text-white">
+              <span className="glow-face" aria-hidden />
               {cta}
               <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Link>

@@ -76,10 +76,10 @@ body {
 
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(56px) scale(0.97);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 .reveal[data-shown] {
@@ -150,6 +150,48 @@ html[dir="rtl"] .animate-marquee {
 }
 .marquee-pause:hover .animate-marquee {
   animation-play-state: paused;
+}
+
+/* Button with a coloured light turning around its edge. */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes glow-spin {
+  to { --glow-angle: 360deg; }
+}
+.glow-cta {
+  position: relative;
+  isolation: isolate;
+  animation: glow-spin 4s linear infinite;
+}
+.glow-cta::before,
+.glow-cta::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -2;
+  border-radius: inherit;
+  background: conic-gradient(from var(--glow-angle), #fbbf24, #38bdf8, #4f46e5, #f472b6, #fbbf24);
+}
+.glow-cta::after {
+  inset: -6px;
+  z-index: -3;
+  filter: blur(16px);
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+.glow-cta:hover::after {
+  opacity: 1;
+}
+/* The button's own face, above the light. */
+.glow-face {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-brand-950);
 }
 
 @utility lift {

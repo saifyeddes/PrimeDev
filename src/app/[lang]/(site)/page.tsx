@@ -5,6 +5,7 @@ import { formatMoney, getDictionary, localized } from "@/i18n";
 import { photos } from "@/lib/photos";
 import { SERVICE_CATEGORIES } from "@/lib/academic";
 import { getPublicCatalogue } from "@/lib/catalogue";
+import { prisma } from "@/lib/db";
 import AcademicHighlight from "@/components/AcademicHighlight";
 import CountUp from "@/components/CountUp";
 import CtaBand from "@/components/CtaBand";
@@ -16,9 +17,12 @@ import Icon from "@/components/Icon";
 import Marquee from "@/components/Marquee";
 import PackageCards from "@/components/PackageCards";
 import PhotoGallery from "@/components/PhotoGallery";
+import PinnedStats from "@/components/PinnedStats";
 import PlanPricing from "@/components/PlanPricing";
 import Reveal from "@/components/Reveal";
+import ScrollStatement from "@/components/ScrollStatement";
 import Steps from "@/components/Steps";
+import Testimonials from "@/components/Testimonials";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +34,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const d = getDictionary(lang);
   const L = d.landing;
   const { services, byCategory, packages, plans, settings } = await getPublicCatalogue();
+  const testimonials = await prisma.testimonial.findMany({
+    where: { published: true },
+    select: { id: true, name: true, detail: true, text: true, rating: true },
+    orderBy: { createdAt: "desc" },
+    take: 9,
+  });
 
   const finderOptions = [
     ...byCategory.INTERNSHIP.filter((s) => ["internship_technical", "internship_engineering", "internship_summer"].includes(s.key)),
@@ -37,10 +47,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   ].map((s) => ({ value: s.key, label: localized(s, "name", lang) }));
 
   const stats = [
-    { value: <CountUp value={services.length} suffix="+" />, label: L.stats.services, icon: "doc" },
-    { value: <CountUp value={SERVICE_CATEGORIES.length} />, label: L.stats.categories, icon: "academic" },
-    { value: <CountUp value={3} />, label: L.stats.languages, icon: "users" },
-    { value: <span dir="ltr">0 {settings.currency}</span>, label: L.stats.free, icon: "tag" },
+    { value: <CountUp value={services.length} suffix="+" />, label: L.stats.services },
+    { value: <CountUp value={SERVICE_CATEGORIES.length} />, label: L.stats.categories },
+    { value: <CountUp value={3} />, label: L.stats.languages },
+    { value: <span dir="ltr">0 {settings.currency}</span>, label: L.stats.free },
   ];
 
   const linkFor = (category: string, key: string) =>
@@ -95,24 +105,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="relative z-10 mx-auto -mt-10 max-w-6xl px-6">
-        <div className="grid grid-cols-2 divide-slate-100 rounded-3xl border border-slate-200 bg-white shadow-xl shadow-brand-900/5 md:grid-cols-4 md:divide-x rtl:md:divide-x-reverse">
-          {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 100} className="flex min-w-0 flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-6">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-800">
-                <Icon name={s.icon} className="h-6 w-6" />
-              </span>
-              <div>
-                <p className="text-2xl font-extrabold text-slate-900" style={{ fontFamily: "var(--font-display)" }}>{s.value}</p>
-                <p className="text-xs leading-snug text-slate-500">{s.label}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <PinnedStats title={d.photos.galleryEyebrow} stats={stats} images={[photos.hero, photos.laptop, photos.graduation, photos.student]} />
 
       {plans.length > 0 && <PlanPricing lang={lang} d={d} plans={plans} currency={settings.currency} />}
+
+      <ScrollStatement text={d.photos.statement} images={[photos.studying, photos.defense]} />
 
       {/* Domains panel */}
       <section className="mx-auto max-w-7xl px-6 py-24">
@@ -177,6 +174,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       <Steps title={d.academic.stepsTitle} steps={d.academic.steps} />
       <Faq title={L.faqTitle} items={L.faq} />
+      <Testimonials lang={lang} d={d} items={testimonials} />
+      <div className="h-24" aria-hidden />
       <CtaBand
         href={`/${lang}/academic-support/request`}
         title={d.academic.ctaTitle}

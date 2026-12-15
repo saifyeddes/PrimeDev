@@ -25,6 +25,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
     { href: `${base}/packages`, label: n.packages },
     { href: `${base}/promotions`, label: n.promotions },
     { href: `${base}/specialists`, label: n.specialists },
+    { href: `${base}/testimonials`, label: n.testimonials },
   ];
   return (
     <div className="flex min-h-screen bg-slate-100">

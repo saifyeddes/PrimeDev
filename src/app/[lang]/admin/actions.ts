@@ -464,3 +464,25 @@ export async function deleteSpecialist(fd: FormData) {
   await prisma.specialist.delete({ where: { id: str(fd, "specialistId") } }).catch(() => null);
   revalidatePath(`/${lang}/admin/specialists`);
 }
+
+export async function saveTestimonial(fd: FormData) {
+  const { lang } = await guard(fd);
+  const id = optStr(fd, "testimonialId");
+  const rating = num(fd, "rating");
+  const data = {
+    name: str(fd, "name").slice(0, 60),
+    detail: optStr(fd, "detail")?.slice(0, 80) ?? null,
+    text: str(fd, "text").slice(0, 600),
+    published: bool(fd, "published"),
+  };
+  if (!data.name || !data.text || rating == null || ![1, 2, 3, 4, 5].includes(rating)) return;
+  if (id) await prisma.testimonial.update({ where: { id }, data: { ...data, rating } });
+  else await prisma.testimonial.create({ data: { ...data, rating } });
+  revalidatePath(`/${lang}/admin/testimonials`);
+}
+
+export async function deleteTestimonial(fd: FormData) {
+  const { lang } = await guard(fd);
+  await prisma.testimonial.delete({ where: { id: str(fd, "testimonialId") } }).catch(() => null);
+  revalidatePath(`/${lang}/admin/testimonials`);
+}

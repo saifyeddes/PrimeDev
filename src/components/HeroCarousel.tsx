@@ -106,7 +106,8 @@ export default function HeroCarousel({ slides, labels }: { slides: Slide[]; labe
                     {s.text}
                   </p>
                   <div className={`mt-8 transition duration-700 ${active ? "translate-y-0 opacity-100 delay-[600ms]" : "translate-y-6 opacity-0"}`}>
-                    <Link href={s.href} className="btn-accent group rounded-full px-6 py-3 text-sm shadow-lg shadow-accent-500/25 sm:px-7 sm:py-3.5 sm:text-base">
+                    <Link href={s.href} className="btn glow-cta group rounded-full px-6 py-3 text-sm text-white sm:px-7 sm:py-3.5 sm:text-base">
+                      <span className="glow-face" aria-hidden />
                       {s.cta}
                       <svg className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />

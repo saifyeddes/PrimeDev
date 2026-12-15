@@ -152,6 +152,7 @@ model AcademicRequest {
   payments   Payment[]
   messages   RequestMessage[]
   history    StatusChange[]
+  testimonial Testimonial?
 
   @@index([status])
   @@index([domain])
@@ -260,4 +261,17 @@ model SupportPlan {
   highlighted Boolean @default(false)
   active      Boolean @default(true)
   sortOrder   Int     @default(0)
+}
+
+// Student reviews. Sent from /avis (linked to a request) or added by the admin; shown once published.
+model Testimonial {
+  id        String           @id @default(cuid())
+  requestId String?          @unique
+  request   AcademicRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  name      String
+  detail    String?
+  text      String
+  rating    Int
+  published Boolean          @default(false)
+  createdAt DateTime         @default(now())
 }
