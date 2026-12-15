@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "./db";
-import { PACKAGE_PREFIX, PLAN_PREFIX } from "./academic";
+import { PACKAGE_PREFIX, PLAN_PREFIX, PROJECT_SERVICE } from "./academic";
 import { getDictionary, localized } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 
@@ -16,6 +16,7 @@ export async function getCatalogueLabels(lang: Locale) {
   for (const i of items) map.set(i.key, localized(i, "name", lang));
   for (const p of packages) map.set(`${PACKAGE_PREFIX}${p.key}`, localized(p, "name", lang));
   for (const p of plans) map.set(`${PLAN_PREFIX}${p.months}`, planLabel(d, p.months));
+  map.set(PROJECT_SERVICE, d.plans.offer2Title);
   const other = d.domains.OTHER;
   return (key: string) => map.get(key) ?? (key === "other" ? other : key);
 }

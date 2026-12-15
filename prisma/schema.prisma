@@ -127,7 +127,10 @@ model AcademicRequest {
   domain                 String
   service                String
   pageCount              Int?
-  deadline               DateTime
+  // Not asked on the current forms; older requests have one.
+  deadline               DateTime?
+  // Price shown to the student when choosing a fixed-price plan.
+  planPrice              Float?
   // Language of the document: fr | en | ar
   documentLanguage       String
   // Language the student used on the site; used for every email we send them.

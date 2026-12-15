@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { isLocale } from "@/i18n/config";
 import { formatDate, formatMoney, getDictionary, localized } from "@/i18n";
 import { prisma } from "@/lib/db";
-import { PAYMENT_METHODS, REQUEST_STATUSES } from "@/lib/academic";
+import { PAYMENT_METHODS, PLAN_PREFIX, REQUEST_STATUSES } from "@/lib/academic";
 import { getPricingSettings } from "@/lib/catalogue";
 import { getCatalogueLabels } from "@/lib/labels";
 import { DeadlineBadge, StatusBadge } from "@/components/admin/badges";
@@ -86,14 +86,19 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
     [f.academicLevel, d.academicLevels[req.academicLevel as keyof typeof d.academicLevels] ?? req.academicLevel],
     [f.specialty, req.specialty],
   ];
-  const project: [string, ReactNode][] = [
-    [f.reportType, label(req.reportType)],
-    [f.domain, d.domains[req.domain as keyof typeof d.domains] ?? req.domain],
-    [f.service, label(req.service)],
-    [f.pageCount, req.pageCount ?? "—"],
-    [req.service.startsWith("plan:") ? d.plans.startDate : f.deadline, <span key="dl" className="inline-flex items-center gap-2">{formatDate(req.deadline, lang)} <DeadlineBadge deadline={req.deadline} status={req.status} d={d} /></span>],
-    [f.documentLanguage, d.documentLanguages[req.documentLanguage as keyof typeof d.documentLanguages] ?? req.documentLanguage],
-  ];
+  // Only the fields the student was asked for (older requests have more).
+  const isPlan = req.service.startsWith(PLAN_PREFIX);
+  const project: [string, ReactNode][] = [[f.service, label(req.service)]];
+  if (req.planPrice != null) project.push([d.plans.chosenPrice, money(req.planPrice)]);
+  project.push([f.domain, d.domains[req.domain as keyof typeof d.domains] ?? req.domain]);
+  if (!isPlan) project.push([f.reportType, label(req.reportType)]);
+  if (req.pageCount) project.push([f.pageCount, req.pageCount]);
+  if (req.deadline) {
+    project.push([
+      isPlan ? d.plans.startDate : f.deadline,
+      <span key="dl" className="inline-flex items-center gap-2">{formatDate(req.deadline, lang)} <DeadlineBadge deadline={req.deadline} status={req.status} d={d} /></span>,
+    ]);
+  }
 
   const hidden = (
     <>
@@ -134,7 +139,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
           </div>
 
           <Section title={t.description}>
-            <p className="text-sm whitespace-pre-line">{req.description}</p>
+            <p className="text-sm whitespace-pre-line">{req.description || "—"}</p>
             {req.additionalInstructions && (
               <>
                 <h4 className="mt-4 text-sm font-semibold text-slate-500">{t.instructions}</h4>
@@ -203,7 +208,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
                   }))}
                   promotions={promotions.map((x) => ({ id: x.id, label: x.label, type: x.type, value: x.value }))}
                   settings={settings}
-                  deadline={req.deadline.toISOString()}
+                  deadline={req.deadline?.toISOString() ?? null}
                   defaultPages={req.pageCount}
                   defaultServiceId={defaultService?.id ?? null}
                 />

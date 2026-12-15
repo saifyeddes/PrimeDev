@@ -21,8 +21,8 @@ export function StatusBadge({ status, d }: { status: string; d: Dictionary }) {
   );
 }
 
-export function DeadlineBadge({ deadline, status, d }: { deadline: Date; status: string; d: Dictionary }) {
-  if (status === "COMPLETED" || status === "CANCELLED") return null;
+export function DeadlineBadge({ deadline, status, d }: { deadline: Date | null; status: string; d: Dictionary }) {
+  if (!deadline || status === "COMPLETED" || status === "CANCELLED") return null;
   const days = daysUntil(deadline);
   const r = d.admin.requests;
   if (days < 0) return <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-700">{r.overdue}</span>;

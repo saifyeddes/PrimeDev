@@ -69,6 +69,8 @@ export const PAYMENT_METHODS = ["CASH", "BANK_TRANSFER", "CARD", "MOBILE", "OTHE
 export const PACKAGE_PREFIX = "package:";
 /** Prefix used for "required service" values that point to a monthly support plan. */
 export const PLAN_PREFIX = "plan:";
+/** Service value for "support on your own project" when no precise service was picked. */
+export const PROJECT_SERVICE = "project";
 
 /** Uploads */
 export const MAX_FILES = 5;

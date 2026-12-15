@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { newRequestReference } from "@/lib/reference";
-import { requestSchema, validateFiles, type FieldError } from "@/lib/request-validation";
+import { planRequestSchema, projectRequestSchema, validateFiles, type FieldError } from "@/lib/request-validation";
 import { saveUpload, storeInDatabase } from "@/lib/storage";
 import { appUrl, sendMail, teamEmail } from "@/lib/mailer";
 import { studentConfirmationEmail, teamNotificationEmail, type RequestSummary } from "@/lib/emails";
-import { PACKAGE_PREFIX, PLAN_PREFIX } from "@/lib/academic";
+import { PACKAGE_PREFIX, PLAN_PREFIX, PROJECT_SERVICE } from "@/lib/academic";
 import { planLabel } from "@/lib/labels";
+import { getPricingSettings } from "@/lib/catalogue";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { getDictionary, localized } from "@/i18n";
 
@@ -29,19 +30,19 @@ export async function POST(req: Request) {
   const raw = Object.fromEntries(
     [
       "fullName", "email", "phone", "university", "academicLevel", "specialty", "reportType",
-      "domain", "service", "pageCount", "deadline", "documentLanguage", "description",
-      "additionalInstructions", "consent",
+      "domain", "service", "description", "consent",
     ].map((k) => [k, form.get(k) ?? undefined]),
   );
 
   const errors: Record<string, FieldError> = {};
-  const parsed = requestSchema.safeParse(raw);
+  const isPlan = String(raw.service ?? "").startsWith(PLAN_PREFIX);
+  const parsed = (isPlan ? planRequestSchema : projectRequestSchema).safeParse(raw);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       const field = String(issue.path[0]);
       if (!errors[field]) {
         const code = issue.message as FieldError;
-        errors[field] = ["required", "email", "phone", "deadline", "pageCount", "consent"].includes(code) ? code : "required";
+        errors[field] = ["required", "email", "phone", "consent"].includes(code) ? code : "required";
       }
     }
   }
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
   let reportTypeItem = null;
   let serviceLabelFr = "";
   let serviceLabelLocale = "";
+  let planPrice: number | null = null;
   if (parsed.success) {
     const d = parsed.data;
     reportTypeItem = await prisma.serviceItem.findFirst({
@@ -68,9 +70,13 @@ export async function POST(req: Request) {
         : null;
       if (!plan) errors.service = "required";
       else {
+        planPrice = plan.price;
         serviceLabelFr = planLabel(getDictionary("fr"), months);
         serviceLabelLocale = planLabel(getDictionary(locale), months);
       }
+    } else if (d.service === PROJECT_SERVICE) {
+      serviceLabelFr = getDictionary("fr").plans.offer2Title;
+      serviceLabelLocale = getDictionary(locale).plans.offer2Title;
     } else if (d.service.startsWith(PACKAGE_PREFIX)) {
       const pkg = await prisma.package.findUnique({ where: { key: d.service.slice(PACKAGE_PREFIX.length) } });
       if (!pkg) errors.service = "required";
@@ -112,12 +118,10 @@ export async function POST(req: Request) {
       reportType: data.reportType,
       domain: data.domain,
       service: data.service,
-      pageCount: data.pageCount,
-      deadline: data.deadline,
-      documentLanguage: data.documentLanguage,
+      planPrice,
+      documentLanguage: locale,
       locale,
       description: data.description,
-      additionalInstructions: data.additionalInstructions,
       history: { create: { toStatus: "NEW", by: "student" } },
     },
   });
@@ -146,12 +150,10 @@ export async function POST(req: Request) {
     academicLevel: created.academicLevel,
     specialty: created.specialty,
     domain: created.domain,
-    pageCount: created.pageCount,
-    deadline: created.deadline,
-    isPlan: created.service.startsWith(PLAN_PREFIX),
-    documentLanguage: created.documentLanguage,
+    isPlan,
+    planPrice,
+    currency: (await getPricingSettings()).currency,
     description: created.description,
-    additionalInstructions: created.additionalInstructions,
     fileCount: files.length,
   };
 

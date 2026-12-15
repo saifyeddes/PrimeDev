@@ -32,7 +32,8 @@ export function daysUntil(deadline: Date, now = new Date()): number {
   return Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000);
 }
 
-export function urgencyMultiplier(deadline: Date, s: PricingSettingsLike, now = new Date()): number {
+export function urgencyMultiplier(deadline: Date | null, s: PricingSettingsLike, now = new Date()): number {
+  if (!deadline) return 1;
   const days = daysUntil(deadline, now);
   if (days < s.urgentDays) return s.urgentMultiplier;
   if (days < s.fastDays) return s.fastMultiplier;

@@ -53,13 +53,11 @@ export interface RequestSummary {
   reportTypeLabel: string;
   domain: string;
   serviceLabel: string;
-  pageCount: number | null;
-  deadline: Date;
-  /** Real client project + training offer: "deadline" holds the preferred start date. */
+  /** Offer 1: real client project + training, at a fixed price. */
   isPlan: boolean;
-  documentLanguage: string;
+  planPrice: number | null;
+  currency: string;
   description: string;
-  additionalInstructions: string | null;
   fileCount: number;
   locale: Locale;
 }
@@ -71,12 +69,10 @@ function summaryRows(r: RequestSummary, locale: Locale): string {
     [f.university, r.university],
     [f.academicLevel, d.academicLevels[r.academicLevel as keyof typeof d.academicLevels] ?? r.academicLevel],
     [f.specialty, r.specialty],
-    [f.reportType, r.reportTypeLabel],
     [f.domain, d.domains[r.domain as keyof typeof d.domains] ?? r.domain],
+    ...(r.isPlan ? [] : ([[f.reportType, r.reportTypeLabel]] as [string, string][])),
     [f.service, r.serviceLabel],
-    [f.pageCount, r.pageCount ? String(r.pageCount) : "—"],
-    [r.isPlan ? d.plans.startDate : f.deadline, formatDate(r.deadline, locale)],
-    [f.documentLanguage, d.documentLanguages[r.documentLanguage as keyof typeof d.documentLanguages] ?? r.documentLanguage],
+    ...(r.planPrice != null ? ([[d.plans.chosenPrice, formatMoney(r.planPrice, r.currency, locale)]] as [string, string][]) : []),
   ]);
 }
 
@@ -110,8 +106,7 @@ ${rows([
 ])}
 <div style="height:12px"></div>
 ${summaryRows(r, "fr")}
-<p><strong>${esc(f.description)}</strong><br>${nl2br(r.description)}</p>
-${r.additionalInstructions ? `<p><strong>${esc(f.additionalInstructions)}</strong><br>${nl2br(r.additionalInstructions)}</p>` : ""}
+${r.description ? `<p><strong>${esc(f.description)}</strong><br>${nl2br(r.description)}</p>` : ""}
 <p>Documents joints : ${r.fileCount}</p>
 <p><a href="${esc(adminUrl)}" style="display:inline-block;background:#1e3a8a;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">Ouvrir dans l'administration</a></p>`,
   );

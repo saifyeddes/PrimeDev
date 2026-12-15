@@ -24,7 +24,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/admin
     prisma.academicRequest.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.payment.aggregate({ _sum: { amount: true } }),
     prisma.academicRequest.findMany({
-      where: { status: { in: OPEN_STATUSES } },
+      where: { status: { in: OPEN_STATUSES }, deadline: { not: null } },
       orderBy: { deadline: "asc" },
       take: 6,
     }),
@@ -84,7 +84,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/admin
                       <span className="ms-2 font-medium">{r.fullName}</span>
                     </span>
                     <span className="flex items-center gap-2 text-sm">
-                      {formatDate(r.deadline, lang)} <DeadlineBadge deadline={r.deadline} status={r.status} d={d} />
+                      {r.deadline && formatDate(r.deadline, lang)} <DeadlineBadge deadline={r.deadline} status={r.status} d={d} />
                     </span>
                   </Link>
                 </li>

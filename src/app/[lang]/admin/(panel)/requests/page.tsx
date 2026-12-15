@@ -23,7 +23,7 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
   const type = param(sp.type);
   const q = param(sp.q).trim();
   const specialist = param(sp.specialist);
-  const sort = param(sp.sort) === "created" ? "created" : "deadline";
+  const sort = param(sp.sort) === "deadline" ? "deadline" : "created";
 
   const where: Prisma.AcademicRequestWhereInput = {};
   if ((REQUEST_STATUSES as readonly string[]).includes(status)) where.status = status;
@@ -43,6 +43,9 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
     prisma.specialist.findMany({ orderBy: { name: "asc" } }),
     getCatalogueLabels(lang),
   ]);
+
+  // Without a precise report type, the chosen offer says more than "Other".
+  const requestLabel = (req: (typeof requests)[number]) => label(req.reportType === "other" ? req.service : req.reportType);
 
   return (
     <div className="space-y-6">
@@ -87,13 +90,13 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
                   <div className="min-w-0">
                     <p className="font-mono text-xs font-semibold text-brand-700" dir="ltr">{req.reference}</p>
                     <p className="mt-1 truncate font-medium">{req.fullName}</p>
-                    <p className="truncate text-xs text-slate-500">{label(req.reportType)}</p>
+                    <p className="truncate text-xs text-slate-500">{requestLabel(req)}</p>
                   </div>
                   <StatusBadge status={req.status} d={d} />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span className="flex items-center gap-2">
-                    {formatDate(req.deadline, lang)} <DeadlineBadge deadline={req.deadline} status={req.status} d={d} />
+                    {req.deadline ? formatDate(req.deadline, lang) : "—"} <DeadlineBadge deadline={req.deadline} status={req.status} d={d} />
                   </span>
                   <span>{req.specialist?.name ?? "—"}</span>
                 </div>
@@ -128,10 +131,10 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
                     <div className="font-medium">{req.fullName}</div>
                     <div className="text-xs text-slate-500">{req.university}</div>
                   </td>
-                  <td className="px-4 py-3">{label(req.reportType)}</td>
+                  <td className="px-4 py-3">{requestLabel(req)}</td>
                   <td className="px-4 py-3">{d.domains[req.domain as keyof typeof d.domains] ?? req.domain}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <div>{formatDate(req.deadline, lang)}</div>
+                    <div>{req.deadline ? formatDate(req.deadline, lang) : "—"}</div>
                     <DeadlineBadge deadline={req.deadline} status={req.status} d={d} />
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={req.status} d={d} /></td>

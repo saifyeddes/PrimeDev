@@ -13,7 +13,7 @@ interface Props {
   services: { id: string; label: string; pricingUnit: string; price: number | null; group: string }[];
   promotions: { id: string; label: string; type: string; value: number }[];
   settings: PricingSettingsLike & { currency: string; quoteValidityDays: number };
-  deadline: string;
+  deadline: string | null;
   defaultPages: number | null;
   defaultServiceId: string | null;
 }
@@ -36,7 +36,7 @@ export default function QuoteBuilder(p: Props) {
     return {
       base,
       cmul: complexityMultiplier(complexity, p.settings),
-      umul: urgencyMultiplier(new Date(p.deadline), p.settings),
+      umul: urgencyMultiplier(p.deadline ? new Date(p.deadline) : null, p.settings),
     };
   }, [service, pages, complexity, p.settings, p.deadline]);
 

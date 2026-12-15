@@ -4,23 +4,30 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
-import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, MAX_FILES, PLAN_PREFIX } from "@/lib/academic";
+import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, MAX_FILES } from "@/lib/academic";
 
 type Option = { value: string; label: string };
 type Errors = Partial<Record<string, keyof Dictionary["form"]["errors"]>>;
 
+export interface PlanOption {
+  value: string;
+  duration: string;
+  price: string;
+}
+
 export interface RequestFormProps {
   lang: Locale;
   d: Dictionary;
-  reportTypes: { group: string; options: Option[] }[];
-  services: Option[];
-  packages: Option[];
-  plans: Option[];
   levels: Option[];
   domains: Option[];
-  languages: Option[];
-  defaultService?: string;
-  defaultReportType?: string;
+  /** Offer 1: fixed-price durations to choose from. Absent for offer 2. */
+  plans?: PlanOption[];
+  /** Offer 1: preselected duration. Offer 2: the service the request is about. */
+  service: string;
+  /** Offer 2: document type picked before opening the form, if any. */
+  reportType?: string;
+  /** Offer 2: what was picked before opening the form, shown as a reminder. */
+  requestedLabel?: string;
 }
 
 export default function RequestForm(props: RequestFormProps) {
@@ -31,13 +38,7 @@ export default function RequestForm(props: RequestFormProps) {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [service, setService] = useState(props.defaultService ?? "");
-  // Real client project + training: there is no report, so report fields are hidden.
-  const isPlan = service.startsWith(PLAN_PREFIX);
-
-  const today = new Date();
-  today.setDate(today.getDate() + 1);
-  const minDate = today.toISOString().slice(0, 10);
+  const isPlan = Boolean(props.plans);
 
   function checkFiles(list: FileList | null): Errors["files"] | undefined {
     if (!list) return undefined;
@@ -53,8 +54,8 @@ export default function RequestForm(props: RequestFormProps) {
     e.preventDefault();
     setFormError(null);
     const form = e.currentTarget;
-    const fileInput = form.elements.namedItem("files") as HTMLInputElement;
-    const fileErr = checkFiles(fileInput.files);
+    const fileInput = form.elements.namedItem("files") as HTMLInputElement | null;
+    const fileErr = checkFiles(fileInput?.files ?? null);
     if (fileErr) {
       setErrors({ files: fileErr });
       setFormError(f.errors.fixErrors);
@@ -138,6 +139,36 @@ export default function RequestForm(props: RequestFormProps) {
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
 
+      {props.plans ? (
+        section(d.plans.planSection, (
+          <div role="radiogroup" aria-label={d.plans.planSection} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:col-span-2">
+            {props.plans.map((o) => (
+              <label
+                key={o.value}
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3.5 transition hover:border-brand-300 has-checked:border-brand-700 has-checked:bg-brand-50 has-checked:ring-1 has-checked:ring-brand-700"
+              >
+                <span className="flex items-center gap-3">
+                  <input type="radio" name="service" value={o.value} required defaultChecked={o.value === props.service} className="h-4 w-4 accent-brand-800" />
+                  <span className="text-sm font-semibold text-slate-700">{o.duration}</span>
+                </span>
+                <span className="text-lg font-extrabold whitespace-nowrap text-brand-900">{o.price}</span>
+              </label>
+            ))}
+            {errors.service && <p className="text-xs font-medium text-red-600">{f.errors.required}</p>}
+          </div>
+        ))
+      ) : (
+        <>
+          <input type="hidden" name="service" value={props.service} />
+          {props.reportType && <input type="hidden" name="reportType" value={props.reportType} />}
+          {props.requestedLabel && (
+            <p className="rounded-2xl border border-brand-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm">
+              {d.plans.requested} <strong className="text-brand-900">{props.requestedLabel}</strong>
+            </p>
+          )}
+        </>
+      )}
+
       {section(f.sections.contact, <>
         {field("fullName", f.fields.fullName, <input {...aria("fullName")} required maxLength={120} autoComplete="name" placeholder={f.placeholders.fullName} className="input" />, { wide: true })}
         {field("email", f.fields.email, <input {...aria("email")} type="email" required autoComplete="email" dir="ltr" placeholder={f.placeholders.email} className="input" />)}
@@ -151,51 +182,11 @@ export default function RequestForm(props: RequestFormProps) {
         {field("domain", f.fields.domain, select("domain", props.domains), { wide: true })}
       </>)}
 
-      {section(f.sections.project, <>
-        {field("service", f.fields.service, (
-          <select
-            {...aria("service")}
-            required
-            value={service}
-            onChange={(e) => {
-              setService(e.currentTarget.value);
-              setErrors((p) => ({ ...p, service: undefined }));
-            }}
-            className="input"
-          >
-            <option value="" disabled>{f.select}</option>
-            {props.plans.length > 0 && (
-              <optgroup label={props.d.plans.formGroup}>
-                {props.plans.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </optgroup>
-            )}
-            <optgroup label={f.packagesGroup}>
-              {props.packages.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </optgroup>
-            <optgroup label={f.servicesGroup}>
-              {props.services.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </optgroup>
-          </select>
-        ), { wide: isPlan })}
-        {isPlan ? <input type="hidden" name="reportType" value="other" /> : field("reportType", f.fields.reportType, (
-          <select {...aria("reportType")} required defaultValue={props.defaultReportType ?? ""} className="input">
-            <option value="" disabled>{f.select}</option>
-            {props.reportTypes.map((g) => (
-              <optgroup key={g.group} label={g.group}>
-                {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </optgroup>
-            ))}
-            <option value="other">{d.domains.OTHER}</option>
-          </select>
-        ))}
-        {!isPlan && field("pageCount", f.fields.pageCount, <input {...aria("pageCount")} type="number" min={1} max={2000} inputMode="numeric" className="input" />, { optional: true })}
-        {field("deadline", isPlan ? d.plans.startDate : f.fields.deadline, <input {...aria("deadline")} type="date" required min={minDate} className="input" />)}
-        {field("documentLanguage", f.fields.documentLanguage, select("documentLanguage", props.languages, lang), { wide: true })}
-        {field("description", f.fields.description, <textarea {...aria("description")} required minLength={10} maxLength={5000} rows={6} placeholder={f.placeholders.description} className="input" />, { wide: true })}
-        {field("additionalInstructions", f.fields.additionalInstructions, <textarea {...aria("additionalInstructions")} maxLength={3000} rows={3} placeholder={f.placeholders.additionalInstructions} className="input" />, { wide: true, optional: true })}
+      {!isPlan && section(d.plans.subjectSection, <>
+        {field("description", f.fields.description, <textarea {...aria("description")} required minLength={10} maxLength={5000} rows={7} placeholder={f.placeholders.description} className="input" />, { wide: true })}
       </>)}
 
-      {section(f.sections.files, <>
+      {isPlan && section(f.sections.files, <>
         {field("files", f.fields.files, (
           <input
             {...aria("files")}
@@ -209,13 +200,17 @@ export default function RequestForm(props: RequestFormProps) {
       </>)}
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <label className="flex items-start gap-3 text-sm text-slate-700">
-          <input type="checkbox" {...aria("consent")} required className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-800" />
-          <span>{f.consent}</span>
-        </label>
-        {errors.consent && <p className="mt-2 text-xs font-medium text-red-600">{f.errors.consent}</p>}
-        {formError && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
-        <button type="submit" disabled={submitting} className="btn-primary mt-6 w-full rounded-full py-3.5 text-base shadow-lg shadow-brand-800/20 hover:shadow-xl sm:w-auto sm:px-12">
+        {!isPlan && (
+          <div className="mb-6">
+            <label className="flex items-start gap-3 text-sm text-slate-700">
+              <input type="checkbox" {...aria("consent")} required className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-800" />
+              <span>{f.consent}</span>
+            </label>
+            {errors.consent && <p className="mt-2 text-xs font-medium text-red-600">{f.errors.consent}</p>}
+          </div>
+        )}
+        {formError && <p role="alert" className="mb-6 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+        <button type="submit" disabled={submitting} className="btn-primary w-full rounded-full py-3.5 text-base shadow-lg shadow-brand-800/20 hover:shadow-xl sm:w-auto sm:px-12">
           {submitting && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />}
           {submitting ? f.submitting : f.submit}
         </button>

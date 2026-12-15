@@ -171,6 +171,13 @@ const fr = {
     formSubtitle: "Remplissez ce formulaire. Nous vous contactons pour confirmer votre inscription et la date de début.",
     startDate: "Date de début souhaitée",
     confirmationNext: "Nous étudions votre demande et vous contactons rapidement pour confirmer votre inscription et la date de début.",
+    chosenPrice: "Prix choisi",
+    planSection: "Votre formule",
+    offerSwitch: "Choisir une offre",
+    projectFormTitle: "Accompagnement sur votre projet",
+    projectFormSubtitle: "Décrivez votre sujet. Nous étudions votre demande et vous répondons par e-mail avec le prix complet.",
+    subjectSection: "Votre sujet",
+    requested: "Votre demande concerne :",
   },
   academic: {
     heroBadge: "Soutien académique abordable",
@@ -244,8 +251,8 @@ const fr = {
       pageCount: "Nombre de pages",
       deadline: "Date limite",
       documentLanguage: "Langue du document",
-      description: "Description détaillée",
-      files: "Cahier des charges, rapport existant ou autres documents",
+      description: "Description du sujet",
+      files: "CV, convention de stage ou autres documents",
       additionalInstructions: "Instructions supplémentaires",
     },
     placeholders: {
@@ -254,8 +261,7 @@ const fr = {
       phone: "+216 XX XXX XXX",
       university: "Ex. : ENIT, FST, ISG…",
       specialty: "Ex. : Génie logiciel",
-      description:
-        "Décrivez votre projet, ce que vous avez déjà fait et l'aide dont vous avez besoin.",
+      description: "Décrivez votre sujet, ce qui est déjà fait et ce que vous attendez de nous.",
       additionalInstructions: "Exigences de votre encadrant, modèle imposé, normes de citation…",
     },
     select: "Sélectionnez…",
@@ -281,9 +287,9 @@ const fr = {
     },
     success: {
       title: "Demande envoyée !",
-      text: "Merci. Votre demande a bien été enregistrée. Un e-mail de confirmation vous a été envoyé.",
+      text: "Merci. Votre demande a bien été enregistrée.",
       reference: "Votre référence",
-      next: "Un spécialiste étudie votre demande et vous contactera rapidement avec un devis gratuit. Conservez votre référence pour tout échange.",
+      next: "Nous étudions votre sujet et nous vous répondrons par e-mail avec le prix complet. Conservez votre référence pour tout échange.",
     },
   },
   academicLevels: {
@@ -361,7 +367,7 @@ const fr = {
     confirmation: {
       subject: "Votre demande {reference} a bien été reçue",
       intro: "Nous avons bien reçu votre demande d'accompagnement. Voici votre référence :",
-      next: "Un spécialiste étudie votre demande et vous contactera rapidement avec un devis gratuit et sans engagement.",
+      next: "Nous étudions votre sujet et nous vous répondrons par e-mail avec le prix complet.",
       summary: "Récapitulatif",
     },
     quotation: {

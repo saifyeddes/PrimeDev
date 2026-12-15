@@ -173,6 +173,13 @@ const en: Dictionary = {
     formSubtitle: "Fill in this form. We will contact you to confirm your enrolment and start date.",
     startDate: "Preferred start date",
     confirmationNext: "We are reviewing your request and will contact you shortly to confirm your enrolment and start date.",
+    chosenPrice: "Chosen price",
+    planSection: "Your plan",
+    offerSwitch: "Choose an offer",
+    projectFormTitle: "Support on your own project",
+    projectFormSubtitle: "Describe your subject. We review your request and reply by email with the full price.",
+    subjectSection: "Your subject",
+    requested: "Your request is about:",
   },
   academic: {
     heroBadge: "Affordable Academic Support",
@@ -246,8 +253,8 @@ const en: Dictionary = {
       pageCount: "Number of pages",
       deadline: "Deadline",
       documentLanguage: "Document language",
-      description: "Detailed description",
-      files: "Specifications, existing report or other documents",
+      description: "Description of your subject",
+      files: "CV, internship agreement or other documents",
       additionalInstructions: "Additional instructions",
     },
     placeholders: {
@@ -256,7 +263,7 @@ const en: Dictionary = {
       phone: "+216 XX XXX XXX",
       university: "e.g. ENIT, FST, ISG…",
       specialty: "e.g. Software engineering",
-      description: "Describe your project, what you have already done and the help you need.",
+      description: "Describe your subject, what is already done and what you expect from us.",
       additionalInstructions: "Supervisor requirements, required template, citation style…",
     },
     select: "Select…",
@@ -282,9 +289,9 @@ const en: Dictionary = {
     },
     success: {
       title: "Request sent!",
-      text: "Thank you. Your request has been saved and a confirmation email is on its way.",
+      text: "Thank you. Your request has been saved.",
       reference: "Your reference",
-      next: "A specialist is reviewing your request and will contact you shortly with a free quotation. Keep your reference for any follow-up.",
+      next: "We are reviewing your subject and will reply by email with the full price. Keep your reference for any follow-up.",
     },
   },
   academicLevels: {
@@ -362,7 +369,7 @@ const en: Dictionary = {
     confirmation: {
       subject: "We received your request {reference}",
       intro: "We have received your support request. Here is your reference:",
-      next: "A specialist is reviewing your request and will contact you shortly with a free, no-obligation quotation.",
+      next: "We are reviewing your subject and will reply by email with the full price.",
       summary: "Summary",
     },
     quotation: {
