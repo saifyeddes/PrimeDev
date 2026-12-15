@@ -153,6 +153,10 @@ model AcademicRequest {
   messages   RequestMessage[]
   history    StatusChange[]
   testimonial Testimonial?
+  credentials Credential[]
+  // Client project the student works on (offer 1).
+  projectId  String?
+  project    ClientProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
   @@index([status])
   @@index([domain])
@@ -274,4 +278,35 @@ model Testimonial {
   rating    Int
   published Boolean          @default(false)
   createdAt DateTime         @default(now())
+}
+
+// Projects from real clients, assigned to the students of offer 1.
+model ClientProject {
+  id          String   @id @default(cuid())
+  title       String
+  client      String?
+  skills      String?
+  description String?
+  places      Int      @default(1)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  requests AcademicRequest[]
+}
+
+// Documents given to students of offer 1, printed from the admin.
+model Credential {
+  id        String          @id @default(cuid())
+  number    String          @unique
+  // ATTESTATION (internship) | CERTIFICATION (training)
+  type      String
+  requestId String
+  request   AcademicRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  // Project or training name printed on the document
+  title     String
+  startDate DateTime
+  endDate   DateTime
+  issuedAt  DateTime        @default(now())
+
+  @@unique([requestId, type])
 }

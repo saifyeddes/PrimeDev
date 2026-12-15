@@ -194,6 +194,17 @@ html[dir="rtl"] .animate-marquee {
   background: var(--color-brand-950);
 }
 
+/* Title with a band of light passing through it. */
+@keyframes text-shine {
+  to { background-position: -200% 0; }
+}
+.text-shine {
+  background: linear-gradient(100deg, #fff 35%, #fbbf24 50%, #fff 65%) 0 0 / 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 6s linear infinite;
+}
+
 @utility lift {
   @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10;
 }

@@ -6,15 +6,18 @@ import { prisma } from "@/lib/db";
 import { getAdmin, login, logout, type AdminSession } from "@/lib/auth";
 import { sendMail, teamEmail } from "@/lib/mailer";
 import { quotationEmail, statusUpdateEmail, studentMessageEmail } from "@/lib/emails";
-import { newQuotationNumber, newToken } from "@/lib/reference";
+import { newCredentialNumber, newQuotationNumber, newToken } from "@/lib/reference";
 import { calculateQuote, complexityMultiplier, urgencyMultiplier, basePriceFor } from "@/lib/pricing";
 import { getPricingSettings } from "@/lib/catalogue";
 import {
   COMPLEXITIES,
+  CREDENTIAL_TYPES,
   PAYMENT_METHODS,
+  PLAN_PREFIX,
   PRICING_UNITS,
   REQUEST_STATUSES,
   SERVICE_CATEGORIES,
+  credentialSlug,
   type Complexity,
 } from "@/lib/academic";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
@@ -485,4 +488,79 @@ export async function deleteTestimonial(fd: FormData) {
   const { lang } = await guard(fd);
   await prisma.testimonial.delete({ where: { id: str(fd, "testimonialId") } }).catch(() => null);
   revalidatePath(`/${lang}/admin/testimonials`);
+}
+
+// ---------------------------------------------------------------------------
+// client projects, attestations and certifications (offer 1)
+// ---------------------------------------------------------------------------
+
+export async function saveProject(fd: FormData) {
+  const { lang } = await guard(fd);
+  const id = optStr(fd, "projectId");
+  const data = {
+    title: str(fd, "title").slice(0, 150),
+    client: optStr(fd, "client")?.slice(0, 120) ?? null,
+    skills: optStr(fd, "skills")?.slice(0, 200) ?? null,
+    description: optStr(fd, "description")?.slice(0, 3000) ?? null,
+    places: Math.min(100, Math.max(1, Math.round(num(fd, "places") ?? 1))),
+    active: bool(fd, "active"),
+  };
+  if (!data.title) return;
+  if (id) await prisma.clientProject.update({ where: { id }, data });
+  else await prisma.clientProject.create({ data });
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+export async function deleteProject(fd: FormData) {
+  const { lang } = await guard(fd);
+  await prisma.clientProject.delete({ where: { id: str(fd, "projectId") } }).catch(() => null);
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+export async function assignProject(fd: FormData) {
+  const { lang } = await guard(fd);
+  const id = str(fd, "id");
+  const projectId = optStr(fd, "projectId");
+  const student = await prisma.academicRequest.findFirst({ where: { id, service: { startsWith: PLAN_PREFIX } } });
+  if (!student) return;
+  if (projectId && projectId !== student.projectId) {
+    const project = await prisma.clientProject.findFirst({
+      where: { id: projectId, active: true },
+      include: { _count: { select: { requests: { where: { status: { not: "CANCELLED" } } } } } },
+    });
+    if (!project || project._count.requests >= project.places) return;
+  }
+  await prisma.academicRequest.update({ where: { id }, data: { projectId } });
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+export async function issueCredential(fd: FormData) {
+  const { lang } = await guard(fd);
+  const type = oneOf(str(fd, "type"), CREDENTIAL_TYPES, "ATTESTATION");
+  const requestId = str(fd, "requestId");
+  const title = str(fd, "title").slice(0, 200);
+  const startDate = new Date(str(fd, "startDate"));
+  const endDate = new Date(str(fd, "endDate"));
+  const page = `/${lang}/admin/credentials/${credentialSlug[type]}`;
+  // NaN dates fail this comparison too.
+  if (!(startDate <= endDate)) redirect(`${page}?student=${encodeURIComponent(requestId)}&error=dates`);
+
+  const student = await prisma.academicRequest.findFirst({
+    where: { id: requestId, service: { startsWith: PLAN_PREFIX } },
+    select: { id: true },
+  });
+  const created =
+    student && title
+      ? await prisma.credential
+          .create({ data: { number: newCredentialNumber(type), type, requestId, title, startDate, endDate } })
+          .catch(() => null) // already issued
+      : null;
+  revalidatePath(`/${lang}/admin`, "layout");
+  redirect(created ? `/${lang}/admin/documents/${created.id}` : `${page}?error=generic`);
+}
+
+export async function deleteCredential(fd: FormData) {
+  const { lang } = await guard(fd);
+  await prisma.credential.delete({ where: { id: str(fd, "credentialId") } }).catch(() => null);
+  revalidatePath(`/${lang}/admin`, "layout");
 }

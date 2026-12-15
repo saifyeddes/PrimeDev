@@ -30,7 +30,10 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
   if ((DOMAINS as readonly string[]).includes(domain)) where.domain = domain;
   if (type) where.reportType = type;
   if (specialist) where.specialistId = specialist;
-  if (q) where.OR = [{ fullName: { contains: q } }, { email: { contains: q } }, { reference: { contains: q.toUpperCase() } }, { university: { contains: q } }];
+  if (q) {
+    const contains = { contains: q, mode: "insensitive" as const };
+    where.OR = [{ fullName: contains }, { email: contains }, { reference: contains }, { university: contains }];
+  }
 
   const [requests, reportTypes, specialists, label] = await Promise.all([
     prisma.academicRequest.findMany({

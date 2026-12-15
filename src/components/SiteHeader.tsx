@@ -8,6 +8,7 @@ import type { Dictionary } from "@/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Logo from "./Logo";
 import Icon from "./Icon";
+import WhatsAppLink from "./WhatsAppLink";
 
 export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary }) {
   const pathname = usePathname();
@@ -81,12 +82,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
             <div className="hidden min-[360px]:block">
               <LanguageSwitcher current={lang} label={d.common.languageLabel} />
             </div>
-            <Link
-              href={`/${lang}/academic-support/request`}
-              className="btn-primary hidden rounded-full px-5 py-2.5 whitespace-nowrap shadow-md shadow-brand-800/20 hover:shadow-lg md:inline-flex lg:hidden xl:inline-flex"
-            >
-              {d.common.nav.requestQuote}
-            </Link>
+            <WhatsAppLink className="h-10 px-2.5 md:px-4 lg:px-2.5 xl:px-4" numberClass="hidden md:inline lg:hidden xl:inline" />
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -135,9 +131,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
             <div className="flex justify-center min-[360px]:hidden">
               <LanguageSwitcher current={lang} label={d.common.languageLabel} />
             </div>
-            <Link href={`/${lang}/academic-support/request`} onClick={() => setOpen(false)} className="btn-primary w-full rounded-full py-3 text-base">
-              {d.common.nav.requestQuote}
-            </Link>
+            <WhatsAppLink className="w-full py-3 text-base" />
           </div>
         </div>
       </div>

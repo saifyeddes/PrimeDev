@@ -54,6 +54,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
       messages: { orderBy: { createdAt: "desc" } },
       history: { orderBy: { createdAt: "desc" } },
       specialist: true,
+      project: { select: { title: true } },
     },
   });
   if (!req) notFound();
@@ -90,6 +91,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
   const isPlan = req.service.startsWith(PLAN_PREFIX);
   const project: [string, ReactNode][] = [[f.service, label(req.service)]];
   if (req.planPrice != null) project.push([d.plans.chosenPrice, money(req.planPrice)]);
+  if (isPlan) project.push([d.admin.students.project, req.project?.title ?? d.admin.students.noProject]);
   project.push([f.domain, d.domains[req.domain as keyof typeof d.domains] ?? req.domain]);
   if (!isPlan) project.push([f.reportType, label(req.reportType)]);
   if (req.pageCount) project.push([f.pageCount, req.pageCount]);

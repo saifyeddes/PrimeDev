@@ -6,7 +6,6 @@ import { photos } from "@/lib/photos";
 import { SERVICE_CATEGORIES } from "@/lib/academic";
 import { getPublicCatalogue } from "@/lib/catalogue";
 import { prisma } from "@/lib/db";
-import AcademicHighlight from "@/components/AcademicHighlight";
 import CountUp from "@/components/CountUp";
 import CtaBand from "@/components/CtaBand";
 import Faq from "@/components/Faq";
@@ -15,7 +14,6 @@ import HeroFinder from "@/components/HeroFinder";
 import HeroVisual from "@/components/HeroVisual";
 import Icon from "@/components/Icon";
 import Marquee from "@/components/Marquee";
-import PackageCards from "@/components/PackageCards";
 import PhotoGallery from "@/components/PhotoGallery";
 import PinnedStats from "@/components/PinnedStats";
 import PlanPricing from "@/components/PlanPricing";
@@ -33,7 +31,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) notFound();
   const d = getDictionary(lang);
   const L = d.landing;
-  const { services, byCategory, packages, plans, settings } = await getPublicCatalogue();
+  const { services, byCategory, plans, settings } = await getPublicCatalogue();
   const testimonials = await prisma.testimonial.findMany({
     where: { published: true },
     select: { id: true, name: true, detail: true, text: true, rating: true },
@@ -105,9 +103,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <PinnedStats title={d.photos.galleryEyebrow} stats={stats} images={[photos.hero, photos.laptop, photos.graduation, photos.student]} />
-
       {plans.length > 0 && <PlanPricing lang={lang} d={d} plans={plans} currency={settings.currency} />}
+
+      <PinnedStats title={d.photos.galleryEyebrow} stats={stats} images={[photos.hero, photos.laptop, photos.graduation, photos.student]} />
 
       <ScrollStatement text={d.photos.statement} images={[photos.studying, photos.defense]} />
 
@@ -156,21 +154,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Marquee items={[...byCategory.WRITING, ...byCategory.TECHNICAL].map((s) => localized(s, "name", lang))} />
 
       <PhotoGallery d={d} />
-
-      <AcademicHighlight lang={lang} d={d} />
-
-      {/* Packages */}
-      <section id="packages" className="mx-auto max-w-7xl px-6 py-24">
-        <Reveal>
-          <div className="text-center">
-            <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">{L.packagesTitle}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-600">{L.packagesSubtitle}</p>
-          </div>
-        </Reveal>
-        <div className="mt-14">
-          <PackageCards lang={lang} d={d} packages={packages} currency={settings.currency} />
-        </div>
-      </section>
 
       <Steps title={d.academic.stepsTitle} steps={d.academic.steps} />
       <Faq title={L.faqTitle} items={L.faq} />

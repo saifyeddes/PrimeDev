@@ -26,6 +26,13 @@ export function newQuotationNumber(now = new Date()): string {
   return `DEV-${y}${m}-${randomCode(5)}`;
 }
 
+/** e.g. ATT-2612-4H7KQ or CER-2612-9WMXT */
+export function newCredentialNumber(type: "ATTESTATION" | "CERTIFICATION", now = new Date()): string {
+  const y = String(now.getFullYear()).slice(2);
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return `${type.slice(0, 3)}-${y}${m}-${randomCode(5)}`;
+}
+
 export function newToken(): string {
   return randomBytes(24).toString("base64url");
 }

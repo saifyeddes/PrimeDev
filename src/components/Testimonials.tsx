@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { t, type Dictionary } from "@/i18n";
 import Reveal from "./Reveal";
+import ReviewForm from "./ReviewForm";
 
 type Testimonial = { id: string; name: string; detail: string | null; text: string; rating: number };
 
@@ -19,7 +19,7 @@ function Stars({ rating, label }: { rating: number; label: string }) {
 
 const layouts: Record<number, string> = { 1: "max-w-xl", 2: "max-w-4xl md:grid-cols-2" };
 
-/** Student reviews published by the admin. Until there are real ones, it only invites students to write. */
+/** Student reviews published by the admin. The form to send one is right below. */
 export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dictionary; items: Testimonial[] }) {
   const r = d.reviews;
   return (
@@ -56,8 +56,9 @@ export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dict
         )}
 
         <Reveal delay={120}>
-          <div className="mt-12 text-center">
-            <Link href={`/${lang}/avis`} className="btn-primary rounded-full px-7 py-3 text-sm">{r.cta}</Link>
+          <div className="mx-auto mt-12 max-w-2xl">
+            {items.length > 0 && <h3 className="mb-6 text-center text-2xl font-bold text-slate-900">{r.formTitle}</h3>}
+            <ReviewForm lang={lang} d={d} />
           </div>
         </Reveal>
       </div>

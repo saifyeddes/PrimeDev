@@ -72,6 +72,11 @@ export const PLAN_PREFIX = "plan:";
 /** Service value for "support on your own project" when no precise service was picked. */
 export const PROJECT_SERVICE = "project";
 
+/** Documents issued to students of the "real client project + training" offer. */
+export const CREDENTIAL_TYPES = ["ATTESTATION", "CERTIFICATION"] as const;
+export type CredentialType = (typeof CREDENTIAL_TYPES)[number];
+export const credentialSlug: Record<CredentialType, string> = { ATTESTATION: "attestations", CERTIFICATION: "certifications" };
+
 /** Uploads */
 export const MAX_FILES = 5;
 export const MAX_FILE_SIZE = 20 * 1024 * 1024;

@@ -25,20 +25,20 @@ export default function ReviewForm({ lang, d }: { lang: Locale; d: Dictionary })
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
       <div>
-        <label htmlFor="reference" className="label">{r.reference}</label>
-        <input id="reference" name="reference" required maxLength={20} defaultValue={v?.reference} placeholder="PDA-000000-XXXXX" dir="ltr" className="input uppercase" />
+        <label htmlFor="review-reference" className="label">{r.reference}</label>
+        <input id="review-reference" name="reference" required maxLength={20} defaultValue={v?.reference} placeholder="PDA-000000-XXXXX" dir="ltr" className="input uppercase" />
         <p className="mt-1 text-xs text-slate-500">{r.referenceHelp}</p>
       </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="label">{r.name}</label>
-          <input id="name" name="name" required maxLength={60} defaultValue={v?.name} autoComplete="given-name" className="input" />
+          <label htmlFor="review-name" className="label">{r.name}</label>
+          <input id="review-name" name="name" required maxLength={60} defaultValue={v?.name} autoComplete="given-name" className="input" />
         </div>
         <div>
-          <label htmlFor="detail" className="label">
+          <label htmlFor="review-detail" className="label">
             {r.detail} <span className="font-normal text-slate-400">({d.common.optional})</span>
           </label>
-          <input id="detail" name="detail" maxLength={80} defaultValue={v?.detail} className="input" />
+          <input id="review-detail" name="detail" maxLength={80} defaultValue={v?.detail} className="input" />
         </div>
       </div>
       <fieldset>
@@ -56,8 +56,8 @@ export default function ReviewForm({ lang, d }: { lang: Locale; d: Dictionary })
         </div>
       </fieldset>
       <div>
-        <label htmlFor="text" className="label">{r.text}</label>
-        <textarea id="text" name="text" required minLength={10} maxLength={600} rows={5} defaultValue={v?.text} className="input" />
+        <label htmlFor="review-text" className="label">{r.text}</label>
+        <textarea id="review-text" name="text" required minLength={10} maxLength={600} rows={5} defaultValue={v?.text} className="input" />
       </div>
       <p className="text-xs text-slate-500">{r.notice}</p>
       {state.status === "error" && (
