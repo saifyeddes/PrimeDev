@@ -38,12 +38,13 @@ body {
   @apply bg-white text-slate-900 antialiased;
 }
 
-/* Form controls shared by the public form and the admin. */
+/* Form controls shared by the public form and the admin.
+   16px on phones: iOS zooms the page in on any smaller field. */
 [aria-invalid="true"] {
   @apply input-invalid;
 }
 @utility input {
-  @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition duration-200 placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-slate-100;
+  @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm transition duration-200 sm:text-sm placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-slate-100;
 }
 @utility input-invalid {
   @apply border-red-500 focus:ring-red-200;

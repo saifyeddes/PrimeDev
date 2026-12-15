@@ -16,9 +16,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const d = getDictionary(lang);
+  const description = d.meta.homeDescription;
   return {
+    // Absolute address for the link preview on Facebook, WhatsApp…
+    metadataBase: new URL(process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000"),
     title: { default: d.meta.siteTitle, template: `%s · ${d.meta.siteTitle}` },
-    description: d.meta.homeDescription,
+    description,
+    openGraph: { type: "website", siteName: d.common.brand, title: d.meta.siteTitle, description, locale: lang },
     alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
   };
 }

@@ -1,0 +1,14 @@
+# Wakes the free Render service in the morning, and again during the day if it fell asleep.
+# Between two runs the site keeps itself awake: see src/instrumentation.ts.
+name: Wake site
+on:
+  schedule:
+    - cron: "5 6-23 * * *" # 7:05 to 0:05 in Tunis
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl -fsS --retry 8 --retry-delay 15 --retry-all-errors -m 90 -o /dev/null https://primedev-ct42.onrender.com/api/health

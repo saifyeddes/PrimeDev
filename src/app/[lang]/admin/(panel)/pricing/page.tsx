@@ -63,7 +63,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/admin/p
         {PRICING_UNITS.map((u) => <option key={u} value={u}>{p.units[u]}</option>)}
       </select>
       <input name="price" type="number" step="0.01" min={0} defaultValue={s?.price ?? ""} placeholder={p.price} aria-label={p.price} className="input xl:col-span-1" />
-      <div className="flex items-center gap-2 xl:col-span-2">
+      <div className="flex flex-wrap items-center gap-2 xl:col-span-2">
         <input name="sortOrder" type="number" defaultValue={s?.sortOrder ?? services.length + 1} aria-label={p.order} className="input w-16" />
         <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="active" defaultChecked={s?.active ?? true} /> {p.active}</label>
         <button className="btn-primary px-3 py-1.5">{s ? "✓" : "+"}</button>

@@ -141,7 +141,7 @@ export default function RequestForm(props: RequestFormProps) {
 
       {props.plans ? (
         section(d.plans.planSection, (
-          <div role="radiogroup" aria-label={d.plans.planSection} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:col-span-2">
+          <div role="radiogroup" aria-label={d.plans.planSection} className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2">
             {props.plans.map((o) => (
               <label
                 key={o.value}
@@ -149,7 +149,7 @@ export default function RequestForm(props: RequestFormProps) {
               >
                 <span className="flex items-center gap-3">
                   <input type="radio" name="service" value={o.value} required defaultChecked={o.value === props.service} className="h-4 w-4 accent-brand-800" />
-                  <span className="text-sm font-semibold text-slate-700">{o.duration}</span>
+                  <span className="text-sm font-semibold whitespace-nowrap text-slate-700">{o.duration}</span>
                 </span>
                 <span className="text-lg font-extrabold whitespace-nowrap text-brand-900">{o.price}</span>
               </label>

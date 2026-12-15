@@ -57,7 +57,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
 
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled ? "border-b border-slate-200/80 bg-white/85 shadow-lg shadow-slate-900/5 backdrop-blur-xl" : "bg-white"
+          scrolled ? "border-b border-slate-200/80 bg-white/95 shadow-lg shadow-slate-900/5 backdrop-blur-xl" : "bg-white"
         }`}
       >
         <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "h-16" : "h-[4.5rem] sm:h-20"}`}>
