@@ -1,0 +1,41 @@
+# Render Blueprint: creates the PrimeDev site and its own database.
+# Free Postgres databases on Render expire 30 days after creation.
+databases:
+  - name: primedev-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: primedev
+    user: primedev
+
+services:
+  - type: web
+    name: primedev
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # Creates missing tables and starting data; never overwrites existing rows.
+    buildCommand: npm ci && npx prisma db push --skip-generate && npx prisma db seed && npm run build
+    startCommand: APP_URL=$RENDER_EXTERNAL_URL npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: primedev-db
+          property: connectionString
+      - key: DIRECT_URL
+        fromDatabase:
+          name: primedev-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: UPLOAD_STORAGE
+        value: database
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
