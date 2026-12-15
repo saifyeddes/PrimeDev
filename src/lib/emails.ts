@@ -88,6 +88,35 @@ ${r.description ? `<p style="margin-top:18px;"><strong>${esc(f.description)}</st
   return { subject: `Nouvelle demande : ${r.fullName} (${r.reference})`, html };
 }
 
+/** Confirmation sent to the student right after the form, in the language of the form. */
+export function requestReceivedEmail(r: {
+  locale: Locale;
+  fullName: string;
+  reference: string;
+  service: string;
+  price: string | null;
+  isPlan: boolean;
+}) {
+  const d = getDictionary(r.locale);
+  const s = d.form.success;
+  const c = d.emails.confirmation;
+  // Anyone can type any name and any address in the form: only a plain name is repeated,
+  // so that the site cannot be used to send a link or an advert to somebody else.
+  const name = /^[\p{L}\p{M}' -]{1,60}$/u.test(r.fullName) ? r.fullName : "";
+  const html = layout(
+    r.locale,
+    `<p>${esc(name ? t(d.emails.greeting, { name }) : c.greeting)}</p>
+<p>${esc(c.received)}<br>${esc(r.isPlan ? d.plans.confirmationNext : s.text)}</p>
+${rows([
+  [s.reference, r.reference],
+  [c.offer, r.price ? `${r.service} (${r.price})` : r.service],
+])}
+<p style="margin-top:18px;">${esc(s.next)}</p>
+<p style="color:#64748b;font-size:13px;">${esc(c.notYou)}</p>`,
+  );
+  return { subject: t(c.subject, { reference: r.reference }), html };
+}
+
 export interface QuoteEmailInput {
   locale: Locale;
   fullName: string;

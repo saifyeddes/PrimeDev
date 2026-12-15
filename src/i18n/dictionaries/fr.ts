@@ -361,6 +361,13 @@ const fr = {
     signature: "L'équipe PrimeDev Academic Support",
     footer:
       "PrimeDev Academic Support : tutorat, relecture, correction et accompagnement. Vous restez l'auteur de votre travail.",
+    confirmation: {
+      greeting: "Bonjour,",
+      received: "Nous avons bien reçu votre demande.",
+      offer: "Offre choisie",
+      subject: "Votre demande PrimeDev {reference} est bien reçue",
+      notYou: "Vous n'avez rien demandé ? Ignorez simplement cet e-mail.",
+    },
     quotation: {
       subject: "Votre devis PrimeDev {number} (demande {reference})",
       intro: "Suite à l'étude de votre demande, voici notre proposition :",

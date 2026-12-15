@@ -4,12 +4,55 @@ import { newRequestReference } from "@/lib/reference";
 import { planRequestSchema, projectRequestSchema, validateFiles, type FieldError } from "@/lib/request-validation";
 import { saveUpload, storeInDatabase } from "@/lib/storage";
 import { PACKAGE_PREFIX, PLAN_PREFIX, PROJECT_SERVICE } from "@/lib/academic";
-import { defaultLocale, isLocale } from "@/i18n/config";
+import type { AcademicRequest } from "@prisma/client";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { formatMoney } from "@/i18n";
 import { getPricingSettings } from "@/lib/catalogue";
-import { newRequestEmail } from "@/lib/emails";
+import { newRequestEmail, requestReceivedEmail } from "@/lib/emails";
 import { getCatalogueLabels } from "@/lib/labels";
-import { sendMail, teamEmail } from "@/lib/mailer";
+import { mailConfigured, sendMail, teamEmail } from "@/lib/mailer";
+
+/** At most this many confirmations per 24 h, to one address and in total (Brevo free: 300 emails a day). */
+const MAX_PER_ADDRESS = 3;
+const MAX_PER_DAY = 140;
+
+/** Confirmation to the student and, when TEAM_EMAIL is set, a notice to the team. */
+async function sendRequestEmails(request: AcademicRequest, planPrice: number | null, files: string[]) {
+  if (!mailConfigured()) return;
+  try {
+    const locale = isLocale(request.locale) ? request.locale : defaultLocale;
+    const settings = await getPricingSettings();
+    const price = (l: Locale) => (planPrice === null ? null : formatMoney(planPrice, settings.currency, l));
+
+    const createdAt = { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
+    const [sameAddress, today] = await Promise.all([
+      prisma.academicRequest.count({ where: { email: request.email, createdAt } }),
+      prisma.academicRequest.count({ where: { createdAt } }),
+    ]);
+    if (today > MAX_PER_DAY) return;
+
+    if (sameAddress <= MAX_PER_ADDRESS) {
+      const label = await getCatalogueLabels(locale);
+      const mail = requestReceivedEmail({
+        ...request, locale, service: label(request.service), price: price(locale), isPlan: planPrice !== null,
+      });
+      const delivered = await sendMail({ to: request.email, ...mail });
+      // Shown in the admin with the messages of the request.
+      await prisma.requestMessage.create({
+        data: { requestId: request.id, subject: mail.subject, body: "[confirmation]", sentBy: "Système", delivered },
+      });
+    }
+
+    const team = teamEmail();
+    if (team) {
+      const label = await getCatalogueLabels("fr");
+      const mail = newRequestEmail({ ...request, service: label(request.service), price: price("fr"), files });
+      await sendMail({ to: team, ...mail, replyTo: request.email });
+    }
+  } catch (err) {
+    console.error("[mail] new request emails failed", err);
+  }
+}
 
 export async function POST(req: Request) {
   let form: FormData;
@@ -125,25 +168,8 @@ export async function POST(req: Request) {
     });
   }
 
-  // Only the team gets an e-mail (TEAM_EMAIL); the student sees a confirmation page.
   // Sent after the answer: a mail problem never blocks the student, the request is already saved.
-  const team = teamEmail();
-  if (team) {
-    after(async () => {
-      try {
-        const [label, settings] = await Promise.all([getCatalogueLabels("fr"), getPricingSettings()]);
-        const mail = newRequestEmail({
-          ...created,
-          service: label(created.service),
-          price: planPrice === null ? null : formatMoney(planPrice, settings.currency, "fr"),
-          files: files.map((f) => f.name),
-        });
-        await sendMail({ to: team, ...mail, replyTo: created.email });
-      } catch (err) {
-        console.error("[mail] new request notification failed", err);
-      }
-    });
-  }
+  after(() => sendRequestEmails(created, planPrice, files.map((f) => f.name)));
 
   return NextResponse.json({ ok: true, reference });
 }

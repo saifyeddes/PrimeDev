@@ -363,6 +363,13 @@ const en: Dictionary = {
     signature: "The PrimeDev Academic Support team",
     footer:
       "PrimeDev Academic Support: tutoring, proofreading, editing and guidance. You remain the author of your work.",
+    confirmation: {
+      greeting: "Hello,",
+      received: "We have received your request.",
+      offer: "Chosen offer",
+      subject: "Your PrimeDev request {reference} has been received",
+      notYou: "Did not make this request? Simply ignore this email.",
+    },
     quotation: {
       subject: "Your PrimeDev quotation {number} (request {reference})",
       intro: "After reviewing your request, here is our proposal:",

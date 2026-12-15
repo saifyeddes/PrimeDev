@@ -361,6 +361,13 @@ const ar: Dictionary = {
     signature: "فريق PrimeDev Academic Support",
     footer:
       "PrimeDev Academic Support: تأطير وتدقيق وتصحيح وتوجيه. تبقى أنت مؤلف عملك.",
+    confirmation: {
+      greeting: "مرحبًا،",
+      received: "لقد استلمنا طلبك.",
+      offer: "العرض المختار",
+      subject: "تم استلام طلبك لدى PrimeDev ‏{reference}",
+      notYou: "لم تقم بهذا الطلب؟ تجاهل هذه الرسالة.",
+    },
     quotation: {
       subject: "عرض السعر {number} من PrimeDev (الطلب {reference})",
       intro: "بعد دراسة طلبك، إليك عرضنا:",
