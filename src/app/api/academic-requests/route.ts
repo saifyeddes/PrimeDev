@@ -1,10 +1,15 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { newRequestReference } from "@/lib/reference";
 import { planRequestSchema, projectRequestSchema, validateFiles, type FieldError } from "@/lib/request-validation";
 import { saveUpload, storeInDatabase } from "@/lib/storage";
 import { PACKAGE_PREFIX, PLAN_PREFIX, PROJECT_SERVICE } from "@/lib/academic";
 import { defaultLocale, isLocale } from "@/i18n/config";
+import { formatMoney } from "@/i18n";
+import { getPricingSettings } from "@/lib/catalogue";
+import { newRequestEmail } from "@/lib/emails";
+import { getCatalogueLabels } from "@/lib/labels";
+import { sendMail, teamEmail } from "@/lib/mailer";
 
 export async function POST(req: Request) {
   let form: FormData;
@@ -120,6 +125,25 @@ export async function POST(req: Request) {
     });
   }
 
-  // No e-mail here: the student sees a confirmation page and the team finds the request in the admin.
+  // Only the team gets an e-mail (TEAM_EMAIL); the student sees a confirmation page.
+  // Sent after the answer: a mail problem never blocks the student, the request is already saved.
+  const team = teamEmail();
+  if (team) {
+    after(async () => {
+      try {
+        const [label, settings] = await Promise.all([getCatalogueLabels("fr"), getPricingSettings()]);
+        const mail = newRequestEmail({
+          ...created,
+          service: label(created.service),
+          price: planPrice === null ? null : formatMoney(planPrice, settings.currency, "fr"),
+          files: files.map((f) => f.name),
+        });
+        await sendMail({ to: team, ...mail, replyTo: created.email });
+      } catch (err) {
+        console.error("[mail] new request notification failed", err);
+      }
+    });
+  }
+
   return NextResponse.json({ ok: true, reference });
 }

@@ -42,6 +42,52 @@ function rows(entries: [string, string][]): string {
     .join("")}</table>`;
 }
 
+export interface NewRequestEmailInput {
+  id: string;
+  reference: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  university: string;
+  academicLevel: string;
+  specialty: string;
+  domain: string;
+  /** Offer or service asked for, already in French. */
+  service: string;
+  price: string | null;
+  description: string | null;
+  files: string[];
+}
+
+/** Tells the team about a new request (always in French). Never sent to the student. */
+export function newRequestEmail(r: NewRequestEmailInput) {
+  const d = getDictionary("fr");
+  const f = d.form.fields;
+  const pick = (labels: Record<string, string>, key: string) => labels[key] ?? key;
+  const link = `${appUrl()}/fr/admin/requests/${r.id}`;
+  const entries: [string, string][] = [
+    ["Référence", r.reference],
+    ["Offre", r.price ? `${r.service} (${r.price})` : r.service],
+    [f.fullName, r.fullName],
+    [f.email, r.email],
+    [f.phone, r.phone],
+    [f.university, r.university],
+    [f.academicLevel, pick(d.academicLevels, r.academicLevel)],
+    [f.specialty, r.specialty],
+    [f.domain, pick(d.domains, r.domain)],
+  ];
+  if (r.files.length) entries.push(["Fichiers", r.files.join(", ")]);
+  const html = layout(
+    "fr",
+    `<p><strong>Nouvelle demande reçue sur le site.</strong></p>
+${rows(entries)}
+${r.description ? `<p style="margin-top:18px;"><strong>${esc(f.description)}</strong><br>${nl2br(r.description)}</p>` : ""}
+<p style="margin-top:22px;"><a href="${esc(link)}" style="display:inline-block;background:#1e3a8a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Ouvrir dans l'admin</a></p>
+<p>Répondez à cet e-mail pour écrire directement à l'étudiant.</p>`,
+  );
+  return { subject: `Nouvelle demande : ${r.fullName} (${r.reference})`, html };
+}
+
 export interface QuoteEmailInput {
   locale: Locale;
   fullName: string;
