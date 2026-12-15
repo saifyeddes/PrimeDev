@@ -170,7 +170,7 @@ const fr = {
     formTitle: "Rejoindre un projet client réel",
     formSubtitle: "Remplissez ce formulaire. Nous vous contactons pour confirmer votre inscription et la date de début.",
     startDate: "Date de début souhaitée",
-    confirmationNext: "Nous étudions votre demande et vous contactons rapidement pour confirmer votre inscription et la date de début.",
+    confirmationNext: "Nous vous répondrons par e-mail dans les prochaines heures pour confirmer votre inscription.",
     chosenPrice: "Prix choisi",
     planSection: "Votre formule",
     offerSwitch: "Choisir une offre",
@@ -286,10 +286,10 @@ const fr = {
       fixErrors: "Veuillez corriger les champs en rouge.",
     },
     success: {
-      title: "Demande envoyée !",
-      text: "Merci. Votre demande a bien été enregistrée.",
+      title: "Vos données sont bien enregistrées",
+      text: "Nous vous répondrons avec le prix par e-mail dans les prochaines heures.",
       reference: "Votre référence",
-      next: "Nous étudions votre sujet et nous vous répondrons par e-mail avec le prix complet. Conservez votre référence pour tout échange.",
+      next: "Conservez votre référence pour tout échange.",
     },
   },
   academicLevels: {
@@ -364,12 +364,6 @@ const fr = {
     signature: "L'équipe PrimeDev Academic Support",
     footer:
       "PrimeDev Academic Support : tutorat, relecture, correction et accompagnement. Vous restez l'auteur de votre travail.",
-    confirmation: {
-      subject: "Votre demande {reference} a bien été reçue",
-      intro: "Nous avons bien reçu votre demande d'accompagnement. Voici votre référence :",
-      next: "Nous étudions votre sujet et nous vous répondrons par e-mail avec le prix complet.",
-      summary: "Récapitulatif",
-    },
     quotation: {
       subject: "Votre devis PrimeDev {number} (demande {reference})",
       intro: "Suite à l'étude de votre demande, voici notre proposition :",

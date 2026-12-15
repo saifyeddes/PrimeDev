@@ -172,7 +172,7 @@ const en: Dictionary = {
     formTitle: "Join a real client project",
     formSubtitle: "Fill in this form. We will contact you to confirm your enrolment and start date.",
     startDate: "Preferred start date",
-    confirmationNext: "We are reviewing your request and will contact you shortly to confirm your enrolment and start date.",
+    confirmationNext: "We will reply by email in the next few hours to confirm your enrolment.",
     chosenPrice: "Chosen price",
     planSection: "Your plan",
     offerSwitch: "Choose an offer",
@@ -288,10 +288,10 @@ const en: Dictionary = {
       fixErrors: "Please correct the fields in red.",
     },
     success: {
-      title: "Request sent!",
-      text: "Thank you. Your request has been saved.",
+      title: "Your details have been saved",
+      text: "We will reply by email with the price in the next few hours.",
       reference: "Your reference",
-      next: "We are reviewing your subject and will reply by email with the full price. Keep your reference for any follow-up.",
+      next: "Keep your reference for any follow-up.",
     },
   },
   academicLevels: {
@@ -366,12 +366,6 @@ const en: Dictionary = {
     signature: "The PrimeDev Academic Support team",
     footer:
       "PrimeDev Academic Support: tutoring, proofreading, editing and guidance. You remain the author of your work.",
-    confirmation: {
-      subject: "We received your request {reference}",
-      intro: "We have received your support request. Here is your reference:",
-      next: "We are reviewing your subject and will reply by email with the full price.",
-      summary: "Summary",
-    },
     quotation: {
       subject: "Your PrimeDev quotation {number} (request {reference})",
       intro: "After reviewing your request, here is our proposal:",

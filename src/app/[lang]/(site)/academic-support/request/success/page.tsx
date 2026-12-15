@@ -16,14 +16,14 @@ export default async function SuccessPage({ params, searchParams }: PageProps<"/
         <Icon name="check" className="h-8 w-8" />
       </span>
       <h1 className="mt-6 text-3xl font-bold">{d.form.success.title}</h1>
-      <p className="mt-3 text-slate-600">{d.form.success.text}</p>
+      <p className="mt-4 text-lg text-slate-700">{sp.offer === "client" ? d.plans.confirmationNext : d.form.success.text}</p>
       {ref && (
         <div className="animate-fade-up mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-brand-900/5 [animation-delay:200ms]">
           <p className="text-sm text-slate-500">{d.form.success.reference}</p>
           <p className="mt-1 text-2xl font-bold tracking-wider text-brand-800" dir="ltr">{ref}</p>
         </div>
       )}
-      <p className="mt-6 text-sm text-slate-600">{sp.offer === "client" ? d.plans.confirmationNext : d.form.success.next}</p>
+      <p className="mt-6 text-sm text-slate-600">{d.form.success.next}</p>
       <Link href={`/${lang}`} className="btn-primary mt-8 rounded-full px-6">{d.common.backHome}</Link>
     </div>
   );

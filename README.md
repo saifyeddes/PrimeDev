@@ -36,7 +36,7 @@ Sans `RESEND_API_KEY`, les e-mails ne partent pas : ils sont enregistrés dans `
 | Devis côté étudiant (accepter / refuser) | `/[lang]/academic-support/quote/[token]` |
 | Administration | `/[lang]/admin` (tableau de bord, demandes, tarifs, formules, promotions, spécialistes) |
 
-À la soumission : référence unique (`PDA-AAMMJJ-XXXXX`), enregistrement en base, fichiers stockés hors de `/public` (`storage/uploads`, téléchargeables uniquement par un admin connecté), e-mail à l'équipe (`TEAM_EMAIL`) et e-mail de confirmation à l'étudiant dans sa langue.
+À la soumission : référence unique (`PDA-AAMMJJ-XXXXX`), enregistrement en base, fichiers stockés hors de `/public` (`storage/uploads`, téléchargeables uniquement par un admin connecté), puis message de confirmation à l'écran. Aucun e-mail n'est envoyé à cette étape : les nouvelles demandes se consultent dans l'admin.
 
 **Aucun prix n'est codé en dur.** Les prix des services (sur devis / prix fixe / par page), des formules, les coefficients de complexité et de délai, le prix minimum, la devise et les promotions sont modifiables dans l'administration. Un devis est calculé ainsi, et chaque valeur peut être corrigée à la main :
 
