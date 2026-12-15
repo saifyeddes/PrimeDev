@@ -8,6 +8,7 @@ import type { Dictionary } from "@/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Logo from "./Logo";
 import Icon from "./Icon";
+import ThemeToggle from "./ThemeToggle";
 import WhatsAppLink from "./WhatsAppLink";
 
 export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary }) {
@@ -57,7 +58,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
 
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled ? "border-b border-slate-200/80 bg-white/95 shadow-lg shadow-slate-900/5 backdrop-blur-xl" : "bg-white"
+          scrolled ? "border-b border-slate-200/80 bg-surface/95 shadow-lg shadow-brand-900/5 backdrop-blur-xl" : "bg-surface"
         }`}
       >
         <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "h-16" : "h-[4.5rem] sm:h-20"}`}>
@@ -71,7 +72,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href, l.exact) ? "page" : undefined}
-                className="link-underline py-1 transition-colors hover:text-brand-800"
+                className="link-underline py-1 transition-colors hover:text-link"
               >
                 {l.label}
               </Link>
@@ -82,6 +83,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
             <div className="hidden min-[360px]:block">
               <LanguageSwitcher current={lang} label={d.common.languageLabel} />
             </div>
+            <ThemeToggle label={d.common.theme.label} className="hidden min-[430px]:flex" />
             <WhatsAppLink className="h-10 px-2.5 md:px-4 lg:px-2.5 xl:px-4" numberClass="hidden md:inline lg:hidden xl:inline" />
             <button
               type="button"
@@ -104,11 +106,11 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
         aria-hidden={!open}
       >
         <div
-          className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 bg-brand-950/60 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
           onClick={() => setOpen(false)}
         />
         <div
-          className={`absolute inset-y-0 end-0 flex w-80 max-w-[85%] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-0 end-0 flex w-80 max-w-[85%] flex-col bg-surface shadow-2xl transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"
           }`}
         >
@@ -122,7 +124,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
           </div>
           <nav className="flex flex-col gap-1 p-4 text-lg font-semibold">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-slate-800 hover:bg-brand-50">
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-slate-800 hover:bg-tint">
                 {l.label}
               </Link>
             ))}
@@ -131,6 +133,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
             <div className="flex justify-center min-[360px]:hidden">
               <LanguageSwitcher current={lang} label={d.common.languageLabel} />
             </div>
+            <ThemeToggle label={d.common.theme.label} texts={d.common.theme} className="flex" />
             <WhatsAppLink className="w-full py-3 text-base" />
           </div>
         </div>

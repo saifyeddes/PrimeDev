@@ -15,7 +15,7 @@ export default function PhotoGallery({ d }: { d: Dictionary }) {
     <section className="mx-auto max-w-7xl px-6 py-24">
       <Reveal>
         <div className="max-w-2xl">
-          <span className="text-sm font-semibold text-brand-700">{p.galleryEyebrow}</span>
+          <span className="text-sm font-semibold text-link-bright">{p.galleryEyebrow}</span>
           <h2 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">{p.galleryTitle}</h2>
           <p className="mt-3 text-slate-600">{p.gallerySubtitle}</p>
         </div>
@@ -23,7 +23,7 @@ export default function PhotoGallery({ d }: { d: Dictionary }) {
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
         {items.map((it, i) => (
           <Reveal key={it.src} delay={i * 120}>
-            <figure className={`group relative overflow-hidden rounded-3xl bg-brand-100 shadow-lg shadow-brand-900/10 ${i === 1 ? "md:translate-y-8" : ""}`}>
+            <figure className={`group relative overflow-hidden rounded-3xl bg-brand-100 dark:bg-tint shadow-lg shadow-brand-900/10 ${i === 1 ? "md:translate-y-8" : ""}`}>
               <div className="relative aspect-[4/5]">
                 <Image
                   src={it.src}

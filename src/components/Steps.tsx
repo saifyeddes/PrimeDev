@@ -11,7 +11,7 @@ export default function Steps({ title, steps }: { title: string; steps: { title:
           <div className="absolute top-7 right-[12%] left-[12%] hidden h-0.5 bg-gradient-to-r from-brand-200 via-brand-400 to-brand-200 md:block" aria-hidden />
           {steps.map((s, i) => (
             <Reveal as="li" key={s.title} delay={i * 140} className="relative text-center">
-              <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-800 text-lg font-bold text-white shadow-lg shadow-brand-800/30 ring-8 ring-slate-50">
+              <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-800 dark:bg-brand-600 text-lg font-bold text-white shadow-lg shadow-brand-800/30 ring-8 ring-slate-50">
                 {i + 1}
               </span>
               <h3 className="mt-5 text-lg font-bold">{s.title}</h3>

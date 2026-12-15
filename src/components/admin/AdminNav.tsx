@@ -19,7 +19,7 @@ export default function AdminNav({
           <Link
             key={item.href}
             href={item.href}
-            className={`rounded-lg px-3 py-2 font-medium ${active ? "bg-brand-50 text-brand-800" : "text-slate-600 hover:bg-slate-50"}`}
+            className={`rounded-lg px-3 py-2 font-medium ${active ? "bg-tint text-link" : "text-slate-600 hover:bg-slate-50"}`}
           >
             {item.label}
           </Link>

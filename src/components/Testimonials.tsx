@@ -27,7 +27,7 @@ export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dict
       <div className="mx-auto max-w-7xl px-6">
         <Reveal>
           <div className="text-center">
-            <span className="inline-flex rounded-full bg-accent-400/20 px-3.5 py-1.5 text-xs font-bold text-brand-900">{r.eyebrow}</span>
+            <span className="inline-flex rounded-full bg-accent-400/20 px-3.5 py-1.5 text-xs font-bold text-ink">{r.eyebrow}</span>
             <h2 className="mt-4 text-3xl font-bold text-slate-900 sm:text-5xl">{items.length > 0 ? r.title : r.emptyTitle}</h2>
             <p className="mx-auto mt-4 max-w-2xl text-slate-600">{items.length > 0 ? r.subtitle : r.empty}</p>
           </div>
@@ -37,11 +37,11 @@ export default function Testimonials({ lang, d, items }: { lang: Locale; d: Dict
           <ul className={`mx-auto mt-14 grid grid-cols-1 gap-6 ${layouts[items.length] ?? "md:grid-cols-2 lg:grid-cols-3"}`}>
             {items.map((x, i) => (
               <Reveal as="li" key={x.id} delay={(i % 3) * 130} className="h-full">
-                <figure className="lift flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+                <figure className="lift flex h-full flex-col rounded-3xl border border-slate-200 bg-surface p-7 shadow-sm">
                   <Stars rating={x.rating} label={t(r.ratingLabel, { n: x.rating })} />
                   <blockquote className="mt-4 flex-1 leading-relaxed break-words whitespace-pre-line text-slate-700">{x.text}</blockquote>
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-800 font-bold text-white" aria-hidden>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-800 dark:bg-brand-600 font-bold text-white" aria-hidden>
                       {x.name ? Array.from(x.name)[0].toUpperCase() : "★"}
                     </span>
                     <span className="min-w-0">

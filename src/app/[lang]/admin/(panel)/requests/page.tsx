@@ -91,7 +91,7 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
               <Link href={`/${lang}/admin/requests/${req.id}`} className="card block p-4 transition hover:ring-2 hover:ring-brand-200">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-mono text-xs font-semibold text-brand-700" dir="ltr">{req.reference}</p>
+                    <p className="font-mono text-xs font-semibold text-link-bright" dir="ltr">{req.reference}</p>
                     <p className="mt-1 truncate font-medium">{req.fullName}</p>
                     <p className="truncate text-xs text-slate-500">{requestLabel(req)}</p>
                   </div>
@@ -126,7 +126,7 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
               {requests.map((req) => (
                 <tr key={req.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3">
-                    <Link href={`/${lang}/admin/requests/${req.id}`} className="font-mono text-xs font-semibold text-brand-700 hover:underline" dir="ltr">
+                    <Link href={`/${lang}/admin/requests/${req.id}`} className="font-mono text-xs font-semibold text-link-bright hover:underline" dir="ltr">
                       {req.reference}
                     </Link>
                   </td>

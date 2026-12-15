@@ -23,7 +23,7 @@ export default async function DocumentPage({ params }: PageProps<"/[lang]/admin/
   const own = a[type];
 
   return (
-    <div className="min-h-screen bg-slate-200 p-4 sm:p-8 print:bg-white print:p-0">
+    <div className="force-light min-h-screen bg-slate-200 p-4 sm:p-8 print:bg-white print:p-0">
       <style>{"@page { size: A4 landscape; margin: 0 } @media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact } }"}</style>
       <div className="mx-auto mb-6 flex max-w-5xl flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href={`/${lang}/admin/credentials/${credentialSlug[type]}`} className="btn-ghost">← {own.title}</Link>

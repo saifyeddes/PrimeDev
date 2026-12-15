@@ -13,7 +13,7 @@ export default function ReviewForm({ lang, d }: { lang: Locale; d: Dictionary })
 
   if (state.status === "done") {
     return (
-      <div role="status" className="rounded-3xl border border-emerald-200 bg-white p-10 text-center shadow-sm">
+      <div role="status" className="rounded-3xl border border-emerald-200 bg-surface p-10 text-center shadow-sm">
         <h3 className="text-2xl font-bold">{r.doneTitle}</h3>
         <p className="mt-3 text-slate-600">{r.doneText}</p>
       </div>
@@ -30,7 +30,7 @@ export default function ReviewForm({ lang, d }: { lang: Locale; d: Dictionary })
   }
   const v = state.status === "error" ? state.values : undefined;
   return (
-    <form action={action} className="animate-fade-up space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <form action={action} className="animate-fade-up space-y-5 rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm sm:p-8">
       <input type="hidden" name="lang" value={lang} />
       <div className="hidden" aria-hidden>
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
@@ -41,7 +41,7 @@ export default function ReviewForm({ lang, d }: { lang: Locale; d: Dictionary })
           {[1, 2, 3, 4, 5].map((n) => (
             <label
               key={n}
-              className="relative cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold transition hover:border-brand-300 has-checked:border-brand-800 has-checked:bg-brand-800 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand-200"
+              className="relative cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold transition hover:border-brand-300 has-checked:border-brand-800 has-checked:bg-brand-800 dark:has-checked:bg-brand-600 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand-200"
             >
               <input type="radio" name="rating" value={n} required autoFocus={n === 1} defaultChecked={v?.rating === String(n)} className="sr-only" />
               {n} ★

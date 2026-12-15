@@ -36,7 +36,7 @@ export default async function QuotePage({ params }: PageProps<"/[lang]/academic-
   return (
     <div className="bg-slate-50">
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <p className="text-sm font-semibold text-brand-700">{d.common.division}</p>
+        <p className="text-sm font-semibold text-link-bright">{d.common.division}</p>
         <h1 className="mt-2 text-3xl font-bold">{q.title}</h1>
         <div className="card mt-8 overflow-hidden">
           <dl className="divide-y divide-slate-100">
@@ -46,9 +46,9 @@ export default async function QuotePage({ params }: PageProps<"/[lang]/academic-
                 <dd className="text-end font-medium">{v}</dd>
               </div>
             ))}
-            <div className="flex justify-between gap-4 bg-brand-50 px-6 py-4">
+            <div className="flex justify-between gap-4 bg-tint px-6 py-4">
               <dt className="font-semibold">{q.total}</dt>
-              <dd className="text-xl font-bold text-brand-800">{money(quote.total)}</dd>
+              <dd className="text-xl font-bold text-link">{money(quote.total)}</dd>
             </div>
           </dl>
         </div>

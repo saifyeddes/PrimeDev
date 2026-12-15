@@ -78,11 +78,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <HeroCarousel slides={slides} labels={c} />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
+      <section className="relative overflow-hidden bg-gradient-to-b from-tint via-page to-page">
         <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,rgb(30_58_138/0.08)_1px,transparent_0)] [background-size:28px_28px]" aria-hidden />
         <div className="relative mx-auto grid grid-cols-1 max-w-7xl items-center gap-14 px-6 pt-14 pb-20 lg:grid-cols-2 lg:pt-20 lg:pb-28">
           <div>
-            <span className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-brand-800 shadow-sm">
+            <span className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-brand-700 bg-surface px-3.5 py-1.5 text-xs font-bold text-link shadow-sm">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-500 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-500" />
@@ -120,9 +120,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {SERVICE_CATEGORIES.map((cat, i) => (
             <Reveal key={cat} delay={i * 100} className="h-full">
-              <div className={`h-full rounded-3xl p-7 transition duration-300 hover:-translate-y-1 hover:shadow-xl ${i === 0 || i === 3 ? "bg-brand-900 text-white hover:shadow-brand-900/30" : "border border-slate-200 bg-white hover:shadow-brand-900/10"}`}>
+              <div className={`h-full rounded-3xl p-7 transition duration-300 hover:-translate-y-1 hover:shadow-xl ${i === 0 || i === 3 ? "bg-brand-900 text-white hover:shadow-brand-900/30" : "border border-slate-200 bg-surface hover:shadow-brand-900/10"}`}>
                 <div className="flex items-center gap-3">
-                  <span className={`grid h-11 w-11 place-items-center rounded-xl ${i === 0 || i === 3 ? "bg-white/10 text-accent-400" : "bg-brand-50 text-brand-800"}`}>
+                  <span className={`grid h-11 w-11 place-items-center rounded-xl ${i === 0 || i === 3 ? "bg-white/10 text-accent-400" : "bg-tint text-link"}`}>
                     <Icon name={categoryIcons[cat]} className="h-6 w-6" />
                   </span>
                   <h3 className="text-xl font-bold">{d.academic.categories[cat].title}</h3>
@@ -135,14 +135,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                       className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                         i === 0 || i === 3
                           ? "bg-white/10 text-white ring-1 ring-white/15 hover:bg-white hover:text-brand-900"
-                          : "bg-slate-50 text-slate-700 ring-1 ring-slate-200 hover:bg-brand-800 hover:text-white hover:ring-brand-800"
+                          : "bg-slate-50 text-slate-700 ring-1 ring-slate-200 hover:bg-brand-800 dark:hover:bg-brand-600 hover:text-white hover:ring-brand-800"
                       }`}
                     >
                       {localized(s, "name", lang)}
                     </Link>
                   ))}
                 </div>
-                <Link href={`/${lang}/academic-support#${cat.toLowerCase()}`} className={`link-underline mt-6 inline-block text-sm font-semibold ${i === 0 || i === 3 ? "text-accent-400" : "text-brand-700"}`}>
+                <Link href={`/${lang}/academic-support#${cat.toLowerCase()}`} className={`link-underline mt-6 inline-block text-sm font-semibold ${i === 0 || i === 3 ? "text-accent-400" : "text-link-bright"}`}>
                   {L.allServices} →
                 </Link>
               </div>

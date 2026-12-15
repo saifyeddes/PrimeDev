@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Cairo, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { dirFor, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
+import { ThemeScript } from "@/components/ThemeToggle";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -31,7 +32,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${jakarta.variable} ${cairo.variable}`}>
+    <html lang={lang} dir={dirFor(lang)} className={`${inter.variable} ${jakarta.variable} ${cairo.variable}`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="flex min-h-screen flex-col">
         <noscript>
           <style>{".reveal{opacity:1!important;transform:none!important}"}</style>

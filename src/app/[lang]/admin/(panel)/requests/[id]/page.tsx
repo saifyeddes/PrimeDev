@@ -81,8 +81,8 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
 
   const info: [string, ReactNode][] = [
     [f.fullName, req.fullName],
-    [f.email, <a key="e" href={`mailto:${req.email}`} className="text-brand-700 hover:underline" dir="ltr">{req.email}</a>],
-    [f.phone, <a key="p" href={`tel:${req.phone}`} className="text-brand-700 hover:underline" dir="ltr">{req.phone}</a>],
+    [f.email, <a key="e" href={`mailto:${req.email}`} className="text-link-bright hover:underline" dir="ltr">{req.email}</a>],
+    [f.phone, <a key="p" href={`tel:${req.phone}`} className="text-link-bright hover:underline" dir="ltr">{req.phone}</a>],
     [f.university, req.university],
     [f.academicLevel, d.academicLevels[req.academicLevel as keyof typeof d.academicLevels] ?? req.academicLevel],
     [f.specialty, req.specialty],
@@ -112,7 +112,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/${lang}/admin/requests`} className="text-sm text-brand-700 hover:underline">← {t.back}</Link>
+        <Link href={`/${lang}/admin/requests`} className="text-sm text-link-bright hover:underline">← {t.back}</Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h2 className="font-mono text-2xl font-bold" dir="ltr">{req.reference}</h2>
           <StatusBadge status={req.status} d={d} />
@@ -182,7 +182,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold">{t.quoteStatus[q.status as keyof typeof t.quoteStatus]}</span>
-                      <a href={`/${req.locale}/academic-support/quote/${q.token}`} target="_blank" className="text-xs text-brand-700 hover:underline" rel="noreferrer">↗</a>
+                      <a href={`/${req.locale}/academic-support/quote/${q.token}`} target="_blank" className="text-xs text-link-bright hover:underline" rel="noreferrer">↗</a>
                       {q.status === "DRAFT" && (
                         <>
                           <form action={sendQuotation}><input type="hidden" name="lang" value={lang} /><input type="hidden" name="quoteId" value={q.id} /><button className="btn-primary py-1">{t.send}</button></form>
@@ -195,7 +195,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
               </ul>
             )}
             <details className="rounded-xl border border-slate-200 p-4" open={req.quotations.length === 0}>
-              <summary className="cursor-pointer font-semibold text-brand-800">{t.newQuotation}</summary>
+              <summary className="cursor-pointer font-semibold text-link">{t.newQuotation}</summary>
               <div className="mt-4">
                 <QuoteBuilder
                   lang={lang}

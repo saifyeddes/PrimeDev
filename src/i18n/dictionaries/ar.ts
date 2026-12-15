@@ -12,6 +12,7 @@ const ar: Dictionary = {
     brand: "PrimeDev",
     division: "PrimeDev Academic Support",
     languageLabel: "اللغة",
+    theme: { label: "التبديل بين الوضع الفاتح والداكن", light: "الوضع الفاتح", dark: "الوضع الداكن" },
     nav: {
       pricing: "الأسعار",
       home: "الرئيسية",

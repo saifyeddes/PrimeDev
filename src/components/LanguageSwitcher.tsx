@@ -27,7 +27,7 @@ export default function LanguageSwitcher({ current, label }: { current: Locale; 
       role="group"
       aria-label={label}
       aria-busy={pending}
-      className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-semibold"
+      className="flex items-center rounded-lg border border-slate-200 bg-surface p-0.5 text-xs font-semibold"
       dir="ltr"
     >
       {locales.map((l, i) => (
@@ -38,7 +38,7 @@ export default function LanguageSwitcher({ current, label }: { current: Locale; 
             onClick={() => choose(l)}
             aria-pressed={l === current}
             lang={l}
-            className={`rounded-md px-2 py-1 transition ${l === current ? "bg-brand-800 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+            className={`rounded-md px-2 py-1 transition ${l === current ? "bg-brand-800 dark:bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-100"}`}
           >
             {localeLabels[l]}
           </button>

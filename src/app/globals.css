@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode: <html data-theme="dark"> (see ThemeToggle). Printable documents stay light. */
+@custom-variant dark (&:where(html[data-theme="dark"]:not(:has(.force-light)) *));
+
 @theme {
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
@@ -10,11 +13,56 @@
   --color-brand-800: #1e3a8a;
   --color-brand-900: #172554;
   --color-brand-950: #0b1634;
+  /* Colours that change with the theme. */
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-tint: #eef2ff;
+  --color-ink: #172554;
+  --color-link: #1e3a8a;
+  --color-link-bright: #2b3bb0;
   --color-accent-400: #fbbf24;
   --color-accent-500: #f59e0b;
   --font-display: var(--font-jakarta), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
   --font-arabic: var(--font-cairo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[data-theme="dark"]:not(:has(.force-light)) {
+  color-scheme: dark;
+  --color-page: #0a1124;
+  --color-surface: #141d38;
+  --color-tint: #1f2c55;
+  --color-ink: #dbe4ff;
+  --color-link: #b4c3ff;
+  --color-link-bright: #a5b4fc;
+  /* The grey scale is reversed: 50 is the page, 900 the titles. */
+  --color-slate-50: #0e162d;
+  --color-slate-100: #1a2442;
+  --color-slate-200: #2a3658;
+  --color-slate-300: #3d4b72;
+  --color-slate-400: #8593b5;
+  --color-slate-500: #9ba8c7;
+  --color-slate-600: #b5c0d9;
+  --color-slate-700: #cfd8ea;
+  --color-slate-800: #e3e9f5;
+  --color-slate-900: #f4f7fd;
+  --color-red-50: #3a1620;
+  --color-red-100: #4a1a26;
+  --color-red-200: #7a2a3a;
+  --color-red-600: #fb7185;
+  --color-red-700: #fda4af;
+  --color-red-800: #fecdd3;
+  --color-emerald-50: #0c2f29;
+  --color-emerald-100: #0f3d34;
+  --color-emerald-200: #17594b;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-amber-50: #33260b;
+  --color-amber-100: #43310d;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-sky-700: #7dd3fc;
 }
 
 html {
@@ -35,7 +83,7 @@ html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 {
 }
 
 body {
-  @apply bg-white text-slate-900 antialiased;
+  @apply bg-page text-slate-900 antialiased;
 }
 
 /* Form controls shared by the public form and the admin.
@@ -44,7 +92,7 @@ body {
   @apply input-invalid;
 }
 @utility input {
-  @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm transition duration-200 sm:text-sm placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-slate-100;
+  @apply block w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-base text-slate-900 shadow-sm transition duration-200 sm:text-sm placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:bg-slate-100;
 }
 @utility input-invalid {
   @apply border-red-500 focus:ring-red-200;
@@ -56,19 +104,19 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-brand-800 text-white hover:bg-brand-700;
+  @apply btn bg-brand-800 text-white hover:bg-brand-700 dark:bg-brand-600 dark:hover:bg-brand-500;
 }
 @utility btn-accent {
   @apply btn bg-accent-400 text-brand-900 hover:bg-accent-500;
 }
 @utility btn-ghost {
-  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+  @apply btn border border-slate-300 bg-surface text-slate-700 hover:bg-slate-50;
 }
 @utility btn-danger {
-  @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  @apply btn border border-red-200 bg-surface text-red-700 hover:bg-red-50;
 }
 @utility card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  @apply rounded-2xl border border-slate-200 bg-surface shadow-sm;
 }
 
 /* ---------------------------------------------------------------------------

@@ -9,10 +9,10 @@ export default function Faq({ title, items }: { title: string; items: { q: strin
       <div className="mt-12 space-y-3">
         {items.map((item, i) => (
           <Reveal key={item.q} delay={i * 70}>
-            <details className="faq group rounded-2xl border border-slate-200 bg-white px-6 shadow-sm transition hover:border-brand-200 open:shadow-md">
+            <details className="faq group rounded-2xl border border-slate-200 bg-surface px-6 shadow-sm transition hover:border-brand-200 open:shadow-md">
               <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 text-start text-base font-semibold text-slate-900">
                 {item.q}
-                <span className="faq-icon grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-xl leading-none text-brand-800 transition-transform duration-300">
+                <span className="faq-icon grid h-8 w-8 shrink-0 place-items-center rounded-full bg-tint text-xl leading-none text-link transition-transform duration-300">
                   +
                 </span>
               </summary>

@@ -125,7 +125,7 @@ export default function RequestForm(props: RequestFormProps) {
   );
 
   const section = (title: string, children: ReactNode) => (
-    <fieldset className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition focus-within:border-brand-200 focus-within:shadow-lg focus-within:shadow-brand-900/5 sm:p-8">
+    <fieldset className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm transition focus-within:border-brand-200 focus-within:shadow-lg focus-within:shadow-brand-900/5 sm:p-8">
       <legend className="sr-only">{title}</legend>
       <h2 className="mb-6 flex items-center gap-3 text-lg font-bold text-slate-900"><span className="h-6 w-1.5 rounded-full bg-accent-400" aria-hidden />{title}</h2>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">{children}</div>
@@ -145,13 +145,13 @@ export default function RequestForm(props: RequestFormProps) {
             {props.plans.map((o) => (
               <label
                 key={o.value}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3.5 transition hover:border-brand-300 has-checked:border-brand-700 has-checked:bg-brand-50 has-checked:ring-1 has-checked:ring-brand-700"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3.5 transition hover:border-brand-300 has-checked:border-brand-700 has-checked:bg-tint has-checked:ring-1 has-checked:ring-brand-700 dark:has-checked:border-brand-500 dark:has-checked:ring-brand-500"
               >
                 <span className="flex items-center gap-3">
                   <input type="radio" name="service" value={o.value} required defaultChecked={o.value === props.service} className="h-4 w-4 accent-brand-800" />
                   <span className="text-sm font-semibold whitespace-nowrap text-slate-700">{o.duration}</span>
                 </span>
-                <span className="text-lg font-extrabold whitespace-nowrap text-brand-900">{o.price}</span>
+                <span className="text-lg font-extrabold whitespace-nowrap text-ink">{o.price}</span>
               </label>
             ))}
             {errors.service && <p className="text-xs font-medium text-red-600">{f.errors.required}</p>}
@@ -162,8 +162,8 @@ export default function RequestForm(props: RequestFormProps) {
           <input type="hidden" name="service" value={props.service} />
           {props.reportType && <input type="hidden" name="reportType" value={props.reportType} />}
           {props.requestedLabel && (
-            <p className="rounded-2xl border border-brand-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm">
-              {d.plans.requested} <strong className="text-brand-900">{props.requestedLabel}</strong>
+            <p className="rounded-2xl border border-brand-200 dark:border-brand-700 bg-surface px-5 py-4 text-sm text-slate-600 shadow-sm">
+              {d.plans.requested} <strong className="text-ink">{props.requestedLabel}</strong>
             </p>
           )}
         </>
@@ -193,17 +193,17 @@ export default function RequestForm(props: RequestFormProps) {
             type="file"
             multiple
             accept={ALLOWED_EXTENSIONS.join(",")}
-            className="block w-full text-sm text-slate-600 file:me-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:font-semibold file:text-brand-800 hover:file:bg-brand-100"
+            className="block w-full text-sm text-slate-600 file:me-3 file:rounded-lg file:border-0 file:bg-tint file:px-4 file:py-2 file:font-semibold file:text-link hover:file:bg-brand-100"
             onChange={(e) => setErrors((p) => ({ ...p, files: checkFiles(e.currentTarget.files) }))}
           />
         ), { optional: true, help: f.filesHelp, wide: true })}
       </>)}
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm sm:p-8">
         {!isPlan && (
           <div className="mb-6">
             <label className="flex items-start gap-3 text-sm text-slate-700">
-              <input type="checkbox" {...aria("consent")} required className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-800" />
+              <input type="checkbox" {...aria("consent")} required className="mt-1 h-4 w-4 rounded border-slate-300 text-link" />
               <span>{f.consent}</span>
             </label>
             {errors.consent && <p className="mt-2 text-xs font-medium text-red-600">{f.errors.consent}</p>}

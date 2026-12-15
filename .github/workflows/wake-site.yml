@@ -1,9 +1,8 @@
-# Wakes the free Render service in the morning, and again during the day if it fell asleep.
-# Between two runs the site keeps itself awake: see src/instrumentation.ts.
+# Wakes the free Render service if it fell asleep. Between two runs the site keeps itself awake: see src/instrumentation.ts.
 name: Wake site
 on:
   schedule:
-    - cron: "5 6-23 * * *" # 7:05 to 0:05 in Tunis
+    - cron: "5 * * * *"
   workflow_dispatch:
 permissions: {}
 jobs:

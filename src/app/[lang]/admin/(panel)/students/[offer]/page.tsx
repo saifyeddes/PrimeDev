@@ -80,7 +80,7 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
             <li key={s.id} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link href={`/${lang}/admin/requests/${s.id}`} className="text-lg font-semibold text-brand-800 hover:underline">{s.fullName}</Link>
+                  <Link href={`/${lang}/admin/requests/${s.id}`} className="text-lg font-semibold text-link hover:underline">{s.fullName}</Link>
                   <p className="text-xs text-slate-500">
                     <span className="font-mono" dir="ltr">{s.reference}</span> · {formatDate(s.createdAt, lang)}
                   </p>
@@ -91,8 +91,8 @@ export default async function StudentsPage({ params, searchParams }: PageProps<"
               <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
                 <div className="min-w-0">
                   <dt className="text-xs text-slate-500">{a.contact}</dt>
-                  <dd className="break-words"><a href={`mailto:${s.email}`} dir="ltr" className="text-brand-700 hover:underline">{s.email}</a></dd>
-                  <dd><a href={`tel:${s.phone}`} dir="ltr" className="text-brand-700 hover:underline">{s.phone}</a></dd>
+                  <dd className="break-words"><a href={`mailto:${s.email}`} dir="ltr" className="text-link-bright hover:underline">{s.email}</a></dd>
+                  <dd><a href={`tel:${s.phone}`} dir="ltr" className="text-link-bright hover:underline">{s.phone}</a></dd>
                 </div>
                 <div className="min-w-0">
                   <dt className="text-xs text-slate-500">{d.form.fields.university}</dt>

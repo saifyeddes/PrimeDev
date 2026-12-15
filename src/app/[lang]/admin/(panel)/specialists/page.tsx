@@ -28,7 +28,7 @@ export default async function SpecialistsPage({ params }: PageProps<"/[lang]/adm
         <button className="btn-primary px-3 py-1.5">{s ? p.save : p.add}</button>
         {s && <button formAction={deleteSpecialist} className="btn-danger px-2 py-1.5" aria-label={p.delete}>×</button>}
         {s && (
-          <Link href={`/${lang}/admin/requests?specialist=${s.id}`} className="text-xs text-brand-700 hover:underline">
+          <Link href={`/${lang}/admin/requests?specialist=${s.id}`} className="text-xs text-link-bright hover:underline">
             {p.assigned}: {s._count.requests}
           </Link>
         )}

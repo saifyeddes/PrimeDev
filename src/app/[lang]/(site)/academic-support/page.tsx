@@ -82,7 +82,7 @@ export default async function AcademicSupportPage({ params }: PageProps<"/[lang]
       {/* Academic integrity */}
       <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-6">
         <Reveal>
-          <div className="flex gap-4 rounded-3xl border border-emerald-200 bg-white p-6 shadow-xl shadow-emerald-900/5">
+          <div className="flex gap-4 rounded-3xl border border-emerald-200 bg-surface p-6 shadow-xl shadow-emerald-900/5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700">
               <Icon name="shield" className="h-6 w-6" />
             </span>
@@ -98,7 +98,7 @@ export default async function AcademicSupportPage({ params }: PageProps<"/[lang]
       <section className="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-6 py-24 md:grid-cols-2">
         {SERVICE_CATEGORIES.map((cat, i) => (
           <Reveal key={cat} delay={(i % 2) * 120} className="h-full">
-            <article id={cat.toLowerCase()} className="h-full scroll-mt-28 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10">
+            <article id={cat.toLowerCase()} className="h-full scroll-mt-28 rounded-3xl border border-slate-200 bg-surface p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10">
               <div className="flex items-center gap-3">
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-700 to-brand-950 text-white shadow-md shadow-brand-900/20">
                   <Icon name={categoryIcons[cat]} className="h-6 w-6" />
@@ -111,13 +111,13 @@ export default async function AcademicSupportPage({ params }: PageProps<"/[lang]
                   const price = priceLabel(item, settings.currency, lang, d);
                   return (
                     <li key={item.id} className="group flex items-start justify-between gap-3 py-2.5 text-sm">
-                      <span className="flex items-start gap-2.5 text-slate-700 transition group-hover:text-brand-800">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                      <span className="flex items-start gap-2.5 text-slate-700 transition group-hover:text-link">
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-tint text-link-bright">
                           <Icon name="check" className="h-3 w-3" />
                         </span>
                         {localized(item, "name", lang)}
                       </span>
-                      {price && <span className="shrink-0 rounded-full bg-accent-400/15 px-2 py-0.5 text-xs font-semibold text-brand-900">{price}</span>}
+                      {price && <span className="shrink-0 rounded-full bg-accent-400/15 px-2 py-0.5 text-xs font-semibold text-ink">{price}</span>}
                     </li>
                   );
                 })}

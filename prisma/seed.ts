@@ -7,6 +7,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { randomBytes, scryptSync } from "node:crypto";
+import { copyOldDatabase } from "./copy-old-database";
 
 const prisma = new PrismaClient();
 
@@ -119,6 +120,8 @@ function hashPassword(password: string): string {
 }
 
 async function main() {
+  await copyOldDatabase(prisma);
+
   let order = 0;
   for (const [category, items] of Object.entries(catalogue)) {
     for (const [key, nameFr, nameEn, nameAr] of items) {

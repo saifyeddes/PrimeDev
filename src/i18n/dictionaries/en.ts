@@ -13,6 +13,7 @@ const en: Dictionary = {
     brand: "PrimeDev",
     division: "PrimeDev Academic Support",
     languageLabel: "Language",
+    theme: { label: "Switch between light and dark mode", light: "Light mode", dark: "Dark mode" },
     nav: {
       pricing: "Pricing",
       home: "Home",

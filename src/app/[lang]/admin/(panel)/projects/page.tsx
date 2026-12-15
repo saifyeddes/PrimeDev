@@ -34,7 +34,7 @@ export default async function ProjectsPage({ params }: PageProps<"/[lang]/admin/
             </span>
             <span className="text-slate-600">{t(a.taken, { n: taken, total: p.places })}</span>
             {p.requests.map((r) => (
-              <Link key={r.id} href={`/${lang}/admin/requests/${r.id}`} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-800 hover:underline">
+              <Link key={r.id} href={`/${lang}/admin/requests/${r.id}`} className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-medium text-link hover:underline">
                 {r.fullName}
               </Link>
             ))}

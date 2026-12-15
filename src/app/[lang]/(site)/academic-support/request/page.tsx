@@ -55,14 +55,14 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
       </div>
       <div className="relative mx-auto -mt-16 max-w-3xl px-6">
         <div className="animate-fade-up [animation-delay:250ms]">
-          <nav aria-label={d.plans.offerSwitch} className="mb-6 grid grid-cols-1 gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-sm sm:grid-cols-2">
+          <nav aria-label={d.plans.offerSwitch} className="mb-6 grid grid-cols-1 gap-2 rounded-3xl border border-slate-200 bg-surface p-2 shadow-sm sm:grid-cols-2">
             {offers.map((o) => (
               <Link
                 key={o.label}
                 href={`/${lang}/academic-support/request${o.href}`}
                 aria-current={o.active ? "page" : undefined}
                 scroll={false}
-                className={`rounded-2xl px-4 py-3 text-center text-sm font-semibold transition ${o.active ? "bg-brand-800 text-white" : "text-slate-600 hover:bg-brand-50 hover:text-brand-900"}`}
+                className={`rounded-2xl px-4 py-3 text-center text-sm font-semibold transition ${o.active ? "bg-brand-800 dark:bg-brand-600 text-white" : "text-slate-600 hover:bg-tint hover:text-ink"}`}
               >
                 {o.label}
               </Link>

@@ -11,7 +11,7 @@ export default function Marquee({ items }: { items: string[] }) {
     </ul>
   );
   return (
-    <div className="marquee-pause relative overflow-hidden border-y border-slate-200 bg-white py-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+    <div className="marquee-pause relative overflow-hidden border-y border-slate-200 bg-surface py-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
       <div className="animate-marquee flex w-max">
         {row(false)}
         {row(true)}

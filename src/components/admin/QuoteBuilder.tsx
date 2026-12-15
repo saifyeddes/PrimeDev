@@ -117,10 +117,10 @@ export default function QuoteBuilder(p: Props) {
         </div>
       </div>
 
-      <div className="rounded-xl bg-brand-50 p-4 text-sm">
+      <div className="rounded-xl bg-tint p-4 text-sm">
         <div className="flex justify-between"><span>{t.suggested}</span><span dir="ltr">{calc.subtotal.toFixed(2)} {cur}</span></div>
         {calc.discount > 0 && <div className="flex justify-between text-emerald-700"><span>− {p.d.quote.discount}</span><span dir="ltr">{calc.discount.toFixed(2)} {cur}</span></div>}
-        <div className="mt-1 flex justify-between text-base font-bold text-brand-800"><span>{p.d.quote.total}</span><span dir="ltr">{calc.total.toFixed(2)} {cur}</span></div>
+        <div className="mt-1 flex justify-between text-base font-bold text-link"><span>{p.d.quote.total}</span><span dir="ltr">{calc.total.toFixed(2)} {cur}</span></div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

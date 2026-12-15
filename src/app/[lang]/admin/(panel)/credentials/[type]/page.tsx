@@ -74,7 +74,7 @@ export default async function CredentialsPage({ params, searchParams }: PageProp
             {issued.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <div className="min-w-0">
-                  <Link href={`/${lang}/admin/requests/${c.request.id}`} className="font-semibold text-brand-800 hover:underline">{c.request.fullName}</Link>
+                  <Link href={`/${lang}/admin/requests/${c.request.id}`} className="font-semibold text-link hover:underline">{c.request.fullName}</Link>
                   <p className="break-words">{c.title}</p>
                   <p className="text-xs text-slate-500">
                     <span className="font-mono" dir="ltr">{c.number}</span> · {formatDate(c.startDate, lang)} – {formatDate(c.endDate, lang)}

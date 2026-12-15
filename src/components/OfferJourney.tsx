@@ -29,7 +29,7 @@ export default function OfferJourney({ features, icons }: { features: string[]; 
             }}
             className="group text-center transition duration-500 data-off:opacity-40"
           >
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-accent-400 text-brand-950 shadow-lg shadow-accent-500/30 transition duration-500 group-data-off:scale-75 group-data-off:bg-brand-800 group-data-off:text-white group-data-off:shadow-none">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-accent-400 text-brand-950 shadow-lg shadow-accent-500/30 transition duration-500 group-data-off:scale-75 group-data-off:bg-brand-800 dark:group-data-off:bg-brand-600 group-data-off:text-white group-data-off:shadow-none">
               <Icon name={icons[i] ?? "check"} className="h-7 w-7" />
             </span>
             <p className="mx-auto mt-4 max-w-44 font-semibold">{f}</p>

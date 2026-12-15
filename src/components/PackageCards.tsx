@@ -25,7 +25,7 @@ export default function PackageCards({
             className={`group relative flex h-full flex-col rounded-3xl p-7 transition duration-300 hover:-translate-y-1.5 ${
               p.highlighted
                 ? "bg-gradient-to-b from-brand-800 to-brand-950 text-white shadow-2xl shadow-brand-900/30"
-                : "border border-slate-200 bg-white shadow-sm hover:shadow-xl hover:shadow-brand-900/10"
+                : "border border-slate-200 bg-surface shadow-sm hover:shadow-xl hover:shadow-brand-900/10"
             }`}
           >
             {p.highlighted && (
@@ -37,7 +37,7 @@ export default function PackageCards({
             <p className={`mt-2 text-sm leading-relaxed ${p.highlighted ? "text-brand-100" : "text-slate-600"}`}>
               {localized(p, "description", lang)}
             </p>
-            <p className={`mt-6 text-3xl font-extrabold ${p.highlighted ? "text-white" : "text-brand-800"}`}>
+            <p className={`mt-6 text-3xl font-extrabold ${p.highlighted ? "text-white" : "text-link"}`}>
               {p.showPrice && p.price != null ? (
                 <>
                   <span className="text-sm font-semibold opacity-70">{a.pricing.from} </span>

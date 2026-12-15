@@ -20,7 +20,7 @@ export default function HeroFinder({
 }) {
   const [selected, setSelected] = useState(options[0]?.value ?? "");
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-5 shadow-xl shadow-brand-900/5 backdrop-blur sm:p-6">
+    <div className="rounded-3xl border border-slate-200/80 bg-surface/90 p-5 shadow-xl shadow-brand-900/5 backdrop-blur sm:p-6">
       <p className="text-sm font-bold text-slate-900">{title}</p>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={title}>
         {options.map((o) => {
@@ -34,8 +34,8 @@ export default function HeroFinder({
               onClick={() => setSelected(o.value)}
               className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
                 active
-                  ? "border-brand-800 bg-brand-800 text-white shadow-md shadow-brand-800/20"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50"
+                  ? "border-brand-800 bg-brand-800 dark:bg-brand-600 text-white shadow-md shadow-brand-800/20"
+                  : "border-slate-200 bg-surface text-slate-700 hover:border-brand-300 hover:bg-tint"
               }`}
             >
               {o.label}

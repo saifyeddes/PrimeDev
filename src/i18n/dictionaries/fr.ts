@@ -11,6 +11,7 @@ const fr = {
     brand: "PrimeDev",
     division: "PrimeDev Academic Support",
     languageLabel: "Langue",
+    theme: { label: "Changer de mode : clair ou sombre", light: "Mode clair", dark: "Mode sombre" },
     nav: {
       pricing: "Tarifs",
       home: "Accueil",
