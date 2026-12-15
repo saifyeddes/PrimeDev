@@ -149,8 +149,6 @@ async function main() {
     });
   }
 
-  // One-off price change (December 2026): 6 months goes from 650 to 600 TND.
-  await prisma.supportPlan.updateMany({ where: { months: 6, price: 650 }, data: { price: 600 } });
 
   await prisma.pricingSettings.upsert({ where: { id: "default" }, update: {}, create: { id: "default" } });
 
