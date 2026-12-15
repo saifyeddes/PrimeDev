@@ -2,7 +2,7 @@
 
 Site PrimeDev avec la division **PrimeDev Academic Support** (accompagnement rapports de stage et PFE).
 
-Stack : Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Prisma 6 (SQLite en local) · e-mails via Brevo.
+Stack : Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Prisma 6 (SQLite en local) · e-mails via Gmail (script Google `docs/google-mail-script.gs`).
 
 ## Démarrer en local
 
@@ -16,7 +16,7 @@ npm run dev
 - Site : http://localhost:3000 (redirige vers `/fr`)
 - Administration : http://localhost:3000/fr/admin (identifiants `ADMIN_EMAIL` / `ADMIN_PASSWORD` du `.env`)
 
-Sans `BREVO_API_KEY`, les e-mails ne partent pas : ils sont enregistrés dans `storage/outbox/*.html` pour être relus dans un navigateur.
+Sans `MAIL_SCRIPT_URL`, les e-mails ne partent pas : ils sont enregistrés dans `storage/outbox/*.html` pour être relus dans un navigateur.
 
 ## Langues (FR par défaut)
 
@@ -47,6 +47,6 @@ total = max(prix minimum, prix de base × coef. complexité × coef. délai) −
 ## Production
 
 1. Passer `provider = "postgresql"` dans `prisma/schema.prisma` et mettre une URL Postgres dans `DATABASE_URL`.
-2. Définir `APP_URL`, `SESSION_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM` (expéditeur vérifié chez Brevo) et `TEAM_EMAIL`.
+2. Définir `APP_URL`, `SESSION_SECRET`, `MAIL_SCRIPT_URL`, `MAIL_SCRIPT_SECRET` (script Google déployé) et `TEAM_EMAIL`.
 3. Les fichiers envoyés sont écrits sur disque (`UPLOAD_DIR`) : prévoir un disque persistant.
 4. `npm run build` puis `npm start`.

@@ -12,9 +12,9 @@ import { newRequestEmail, requestReceivedEmail } from "@/lib/emails";
 import { getCatalogueLabels } from "@/lib/labels";
 import { mailConfigured, sendMail, teamEmail } from "@/lib/mailer";
 
-/** At most this many confirmations per 24 h, to one address and in total (Brevo free: 300 emails a day). */
+/** At most this many confirmations per 24 h, to one address and in total (a free Gmail sends 100 emails a day, and a request can use 2). */
 const MAX_PER_ADDRESS = 3;
-const MAX_PER_DAY = 140;
+const MAX_PER_DAY = 45;
 
 /** Confirmation to the student and, when TEAM_EMAIL is set, a notice to the team. */
 async function sendRequestEmails(request: AcademicRequest, planPrice: number | null, files: string[]) {

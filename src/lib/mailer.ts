@@ -9,38 +9,54 @@ export interface MailInput {
   replyTo?: string;
 }
 
-/** EMAIL_FROM is "address" or "Name <address>"; the address must be a sender verified in Brevo. */
-function sender(): { name: string; email: string } | null {
-  const raw = (process.env.EMAIL_FROM ?? "").trim();
-  const match = raw.match(/^(.*)<([^>]+)>$/);
-  const email = (match ? match[2] : raw).trim();
-  if (!email.includes("@")) return null;
-  return { name: match?.[1].trim() || "PrimeDev Academic Support", email };
+/** Address and secret of the Google script that sends the emails (docs/google-mail-script.gs). */
+function mailScript(): { url: string; secret: string } | null {
+  const url = (process.env.MAIL_SCRIPT_URL ?? "").trim();
+  const secret = (process.env.MAIL_SCRIPT_SECRET ?? "").trim();
+  if (!url || !secret) return null;
+  if (!/^https:\/\/script\.google\.com\/macros\/.+\/exec$/.test(url)) {
+    console.error("[mail] MAIL_SCRIPT_URL must look like https://script.google.com/macros/s/.../exec");
+    return null;
+  }
+  return { url, secret };
 }
 
-/** True when emails can really leave (Brevo key and sender are set). */
+/** True when emails can really leave. */
 export function mailConfigured(): boolean {
-  return Boolean(process.env.BREVO_API_KEY && sender());
+  return mailScript() !== null;
+}
+
+function plainText(html: string): string {
+  return html
+    .replace(/<head>[\s\S]*?<\/head>/, "")
+    .replace(/<br>|<\/(p|tr|td)>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/\n\s*\n+/g, "\n\n")
+    .trim();
 }
 
 /**
- * Sends an email through Brevo (https://www.brevo.com) when BREVO_API_KEY and
- * EMAIL_FROM are set. Otherwise (local development) the email is written to
- * storage/outbox so it can be opened in a browser, and `false` is returned.
- * HTTP and not SMTP: Render's free plan blocks the SMTP ports.
+ * Sends an email from the team's Gmail, through a Google Apps Script web app,
+ * when MAIL_SCRIPT_URL and MAIL_SCRIPT_SECRET are set. Otherwise (local
+ * development) the email is written to storage/outbox so it can be opened in a
+ * browser, and `false` is returned.
+ * HTTPS and not SMTP: Render's free plan blocks the SMTP ports.
  */
 export async function sendMail(input: MailInput): Promise<boolean> {
-  const key = process.env.BREVO_API_KEY;
-  const from = sender();
+  const script = mailScript();
 
-  if (!key || !from) {
+  if (!script) {
     try {
       const dir = path.join(/*turbopackIgnore: true*/ process.cwd(), "storage", "outbox");
       await mkdir(dir, { recursive: true });
       const safe = input.subject.replace(/[^\p{L}\p{N}-]+/gu, "_").slice(0, 60);
       const file = path.join(dir, `${Date.now()}_${safe}.html`);
       await writeFile(file, `<!-- To: ${input.to} | Subject: ${input.subject} -->\n${input.html}`);
-      console.info(`[mail] Brevo not configured. Saved "${input.subject}" for ${input.to} to ${file}`);
+      console.info(`[mail] Not configured. Saved "${input.subject}" for ${input.to} to ${file}`);
     } catch (err) {
       console.error("[mail] could not write outbox file", err);
     }
@@ -48,23 +64,30 @@ export async function sendMail(input: MailInput): Promise<boolean> {
   }
 
   try {
-    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    // Google answers with a redirect to the result, which fetch follows.
+    const res = await fetch(script.url, {
       method: "POST",
-      headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        sender: from,
-        to: [{ email: input.to }],
+        secret: script.secret,
+        to: input.to,
         subject: input.subject,
-        htmlContent: input.html,
-        replyTo: { email: input.replyTo ?? teamEmail() ?? from.email },
+        html: input.html,
+        text: plainText(input.html),
+        replyTo: input.replyTo ?? teamEmail() ?? undefined,
       }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(30_000),
     });
-    if (!res.ok) {
-      console.error("[mail] Brevo error", res.status, await res.text());
-      return false;
+    const answer = await res.text();
+    // The script always answers 200: only its JSON says if the email left.
+    let ok = false;
+    try {
+      ok = res.ok && JSON.parse(answer).ok === true;
+    } catch {
+      // An HTML page: wrong address, or access not set to "Anyone".
     }
-    return true;
+    if (!ok) console.error("[mail] Google script error", res.status, answer.slice(0, 300));
+    return ok;
   } catch (err) {
     console.error("[mail] send failed", err);
     return false;
