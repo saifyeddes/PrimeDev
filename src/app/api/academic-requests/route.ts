@@ -148,6 +148,7 @@ export async function POST(req: Request) {
     domain: created.domain,
     pageCount: created.pageCount,
     deadline: created.deadline,
+    isPlan: created.service.startsWith(PLAN_PREFIX),
     documentLanguage: created.documentLanguage,
     description: created.description,
     additionalInstructions: created.additionalInstructions,

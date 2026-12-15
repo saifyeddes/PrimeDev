@@ -35,6 +35,8 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   }));
   const allowed = new Set([...planOptions, ...packageOptions, ...serviceOptions].map((o) => o.value));
 
+  const isPlan = requested?.startsWith(PLAN_PREFIX) && allowed.has(requested);
+
   return (
     <div className="bg-slate-50 pb-20">
       <div className="relative overflow-hidden bg-brand-950 text-white">
@@ -42,8 +44,8 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         <div className="animate-drift pointer-events-none absolute -top-24 end-0 h-80 w-80 rounded-full bg-brand-600/40 blur-3xl" aria-hidden />
         <div className="relative mx-auto max-w-3xl px-6 pt-14 pb-28">
           <p className="animate-fade-up text-sm font-semibold text-accent-400">{d.common.division}</p>
-          <h1 className="animate-fade-up mt-3 text-3xl font-extrabold [animation-delay:100ms] sm:text-4xl">{d.form.title}</h1>
-          <p className="animate-fade-up mt-4 text-brand-100 [animation-delay:200ms]">{d.form.subtitle}</p>
+          <h1 className="animate-fade-up mt-3 text-3xl font-extrabold [animation-delay:100ms] sm:text-4xl">{isPlan ? d.plans.formTitle : d.form.title}</h1>
+          <p className="animate-fade-up mt-4 text-brand-100 [animation-delay:200ms]">{isPlan ? d.plans.formSubtitle : d.form.subtitle}</p>
         </div>
       </div>
       <div className="relative mx-auto -mt-16 max-w-3xl px-6">

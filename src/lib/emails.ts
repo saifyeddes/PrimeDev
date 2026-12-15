@@ -55,6 +55,8 @@ export interface RequestSummary {
   serviceLabel: string;
   pageCount: number | null;
   deadline: Date;
+  /** Real client project + training offer: "deadline" holds the preferred start date. */
+  isPlan: boolean;
   documentLanguage: string;
   description: string;
   additionalInstructions: string | null;
@@ -73,7 +75,7 @@ function summaryRows(r: RequestSummary, locale: Locale): string {
     [f.domain, d.domains[r.domain as keyof typeof d.domains] ?? r.domain],
     [f.service, r.serviceLabel],
     [f.pageCount, r.pageCount ? String(r.pageCount) : "—"],
-    [f.deadline, formatDate(r.deadline, locale)],
+    [r.isPlan ? d.plans.startDate : f.deadline, formatDate(r.deadline, locale)],
     [f.documentLanguage, d.documentLanguages[r.documentLanguage as keyof typeof d.documentLanguages] ?? r.documentLanguage],
   ]);
 }
@@ -86,7 +88,7 @@ export function studentConfirmationEmail(r: RequestSummary) {
     `<p>${esc(t(e.greeting, { name: r.fullName }))}</p>
 <p>${esc(e.confirmation.intro)}</p>
 <p style="font-size:22px;font-weight:700;letter-spacing:1px;color:#1e3a8a;" dir="ltr">${esc(r.reference)}</p>
-<p>${esc(e.confirmation.next)}</p>
+<p>${esc(r.isPlan ? d.plans.confirmationNext : e.confirmation.next)}</p>
 <h3 style="margin-top:24px;font-size:15px;">${esc(e.confirmation.summary)}</h3>
 ${summaryRows(r, r.locale)}`,
   );

@@ -139,7 +139,7 @@ async function main() {
     [1, 200, false],
     [2, 300, false],
     [4, 450, true],
-    [6, 650, false],
+    [6, 600, false],
   ];
   for (const [months, price, highlighted] of plans) {
     await prisma.supportPlan.upsert({
@@ -148,6 +148,9 @@ async function main() {
       create: { months, price, highlighted, sortOrder: months },
     });
   }
+
+  // One-off price change (December 2026): 6 months goes from 650 to 600 TND.
+  await prisma.supportPlan.updateMany({ where: { months: 6, price: 650 }, data: { price: 600 } });
 
   await prisma.pricingSettings.upsert({ where: { id: "default" }, update: {}, create: { id: "default" } });
 

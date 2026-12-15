@@ -23,7 +23,7 @@ export default async function SuccessPage({ params, searchParams }: PageProps<"/
           <p className="mt-1 text-2xl font-bold tracking-wider text-brand-800" dir="ltr">{ref}</p>
         </div>
       )}
-      <p className="mt-6 text-sm text-slate-600">{d.form.success.next}</p>
+      <p className="mt-6 text-sm text-slate-600">{sp.offer === "client" ? d.plans.confirmationNext : d.form.success.next}</p>
       <Link href={`/${lang}`} className="btn-primary mt-8 rounded-full px-6">{d.common.backHome}</Link>
     </div>
   );

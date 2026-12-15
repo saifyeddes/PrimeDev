@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
-import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, MAX_FILES } from "@/lib/academic";
+import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, MAX_FILES, PLAN_PREFIX } from "@/lib/academic";
 
 type Option = { value: string; label: string };
 type Errors = Partial<Record<string, keyof Dictionary["form"]["errors"]>>;
@@ -31,6 +31,9 @@ export default function RequestForm(props: RequestFormProps) {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [service, setService] = useState(props.defaultService ?? "");
+  // Real client project + training: there is no report, so report fields are hidden.
+  const isPlan = service.startsWith(PLAN_PREFIX);
 
   const today = new Date();
   today.setDate(today.getDate() + 1);
@@ -64,7 +67,7 @@ export default function RequestForm(props: RequestFormProps) {
       const res = await fetch("/api/academic-requests", { method: "POST", body: data });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.ok) {
-        router.push(`/${lang}/academic-support/request/success?ref=${encodeURIComponent(json.reference)}`);
+        router.push(`/${lang}/academic-support/request/success?ref=${encodeURIComponent(json.reference)}${isPlan ? "&offer=client" : ""}`);
         return;
       }
       if (json.errors) {
@@ -149,19 +152,17 @@ export default function RequestForm(props: RequestFormProps) {
       </>)}
 
       {section(f.sections.project, <>
-        {field("reportType", f.fields.reportType, (
-          <select {...aria("reportType")} required defaultValue={props.defaultReportType ?? ""} className="input">
-            <option value="" disabled>{f.select}</option>
-            {props.reportTypes.map((g) => (
-              <optgroup key={g.group} label={g.group}>
-                {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </optgroup>
-            ))}
-            <option value="other">{d.domains.OTHER}</option>
-          </select>
-        ))}
         {field("service", f.fields.service, (
-          <select {...aria("service")} required defaultValue={props.defaultService ?? ""} className="input">
+          <select
+            {...aria("service")}
+            required
+            value={service}
+            onChange={(e) => {
+              setService(e.currentTarget.value);
+              setErrors((p) => ({ ...p, service: undefined }));
+            }}
+            className="input"
+          >
             <option value="" disabled>{f.select}</option>
             {props.plans.length > 0 && (
               <optgroup label={props.d.plans.formGroup}>
@@ -175,9 +176,20 @@ export default function RequestForm(props: RequestFormProps) {
               {props.services.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </optgroup>
           </select>
+        ), { wide: isPlan })}
+        {isPlan ? <input type="hidden" name="reportType" value="other" /> : field("reportType", f.fields.reportType, (
+          <select {...aria("reportType")} required defaultValue={props.defaultReportType ?? ""} className="input">
+            <option value="" disabled>{f.select}</option>
+            {props.reportTypes.map((g) => (
+              <optgroup key={g.group} label={g.group}>
+                {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </optgroup>
+            ))}
+            <option value="other">{d.domains.OTHER}</option>
+          </select>
         ))}
-        {field("pageCount", f.fields.pageCount, <input {...aria("pageCount")} type="number" min={1} max={2000} inputMode="numeric" className="input" />, { optional: true })}
-        {field("deadline", f.fields.deadline, <input {...aria("deadline")} type="date" required min={minDate} className="input" />)}
+        {!isPlan && field("pageCount", f.fields.pageCount, <input {...aria("pageCount")} type="number" min={1} max={2000} inputMode="numeric" className="input" />, { optional: true })}
+        {field("deadline", isPlan ? d.plans.startDate : f.fields.deadline, <input {...aria("deadline")} type="date" required min={minDate} className="input" />)}
         {field("documentLanguage", f.fields.documentLanguage, select("documentLanguage", props.languages, lang), { wide: true })}
         {field("description", f.fields.description, <textarea {...aria("description")} required minLength={10} maxLength={5000} rows={6} placeholder={f.placeholders.description} className="input" />, { wide: true })}
         {field("additionalInstructions", f.fields.additionalInstructions, <textarea {...aria("additionalInstructions")} maxLength={3000} rows={3} placeholder={f.placeholders.additionalInstructions} className="input" />, { wide: true, optional: true })}

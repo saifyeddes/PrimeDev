@@ -4,9 +4,11 @@ import { formatMoney, type Dictionary } from "@/i18n";
 import Icon from "./Icon";
 import Reveal from "./Reveal";
 
+const offer2Icons = ["academic", "code", "doc", "users"];
+
 type Plan = { id: string; months: number; price: number; highlighted: boolean };
 
-/** Monthly support prices (managed in the admin) plus the "report writing on quotation" card. */
+/** The two offers: real client project + training (prices managed in the admin), and support on quotation. */
 export default function PlanPricing({
   lang,
   d,
@@ -38,7 +40,16 @@ export default function PlanPricing({
           </div>
         </Reveal>
 
-        <div className={`mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 ${plans.length >= 4 ?"lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        {/* Offer 1: real client project + training */}
+        <Reveal>
+          <div className="mt-14 text-center">
+            <span className="inline-flex rounded-full bg-brand-800 px-3.5 py-1.5 text-xs font-bold text-white">{t.offer1Badge}</span>
+            <h3 className="mt-4 text-2xl font-bold text-slate-900">{t.offer1Title}</h3>
+            <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-slate-600">{t.offer1Text}</p>
+          </div>
+        </Reveal>
+
+        <div className={`mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 ${plans.length >= 4 ?"lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {plans.map((p, i) => {
             const saving = Math.round(baseMonthly * p.months - p.price);
             const hl = p.highlighted;
@@ -92,20 +103,27 @@ export default function PlanPricing({
           })}
         </div>
 
-        {/* Report writing: on quotation */}
+        {/* Offer 2: support on the student's own project, on quotation */}
         <Reveal delay={150}>
-          <div className="mt-10 flex flex-col items-start gap-6 rounded-3xl border border-dashed border-brand-300 bg-white p-7 sm:flex-row sm:items-center">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-800">
-              <Icon name="pen" className="h-7 w-7" />
-            </span>
-            <div className="flex-1">
-              <h3 className="text-lg font-bold text-slate-900">{t.writingTitle}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">{t.writingText}</p>
+          <div id="projet" className="mt-16 grid scroll-mt-28 grid-cols-1 gap-8 rounded-3xl border border-brand-200 bg-white p-7 shadow-sm sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div className="min-w-0">
+              <span className="inline-flex rounded-full bg-accent-400 px-3.5 py-1.5 text-xs font-bold text-brand-950">{t.offer2Badge}</span>
+              <h3 className="mt-4 text-2xl font-bold text-slate-900">{t.offer2Title}</h3>
+              <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">{t.offer2Text}</p>
+              <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {t.offer2Items.map((item, i) => (
+                  <li key={item} className="flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3 font-semibold text-brand-900">
+                    <Icon name={offer2Icons[i] ?? "check"} className="h-5 w-5 shrink-0 text-brand-700" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex flex-col items-start gap-3 sm:items-end">
-              <span className="text-2xl font-extrabold text-brand-900" style={{ fontFamily: "var(--font-display)" }}>{t.writingPrice}</span>
-              <Link href={`/${lang}/academic-support/request`} className="btn-ghost rounded-full border border-brand-200 px-5 py-2.5 text-sm">
-                {t.writingCta}
+            <div className="flex flex-col items-start gap-1 lg:items-center lg:border-s lg:border-slate-200 lg:ps-10 lg:text-center">
+              <p className="text-3xl font-extrabold text-brand-900" style={{ fontFamily: "var(--font-display)" }}>{t.offer2Price}</p>
+              <p className="text-sm text-slate-500">{t.offer2PriceNote}</p>
+              <Link href={`/${lang}/academic-support/request`} className="btn-accent mt-5 rounded-full px-6 py-3 text-sm">
+                {t.offer2Cta}
               </Link>
             </div>
           </div>

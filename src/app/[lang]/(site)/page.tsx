@@ -51,7 +51,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const c = d.carousel;
   const cheapest = plans.length ? Math.min(...plans.map((p) => p.price)) : null;
   const slideMeta = [
-    { image: photos.cap, alt: d.photos.graduation, href: `/${lang}/academic-support` },
+    { image: photos.cap, alt: d.photos.graduation, href: `/${lang}#tarifs` },
     { image: photos.laptop, alt: d.photos.studying, href: `/${lang}#tarifs` },
     { image: photos.teamwork, alt: d.photos.hero, href: `/${lang}/academic-support/request?service=writing_defense` },
     { image: photos.student, alt: d.photos.studying, href: `/${lang}/academic-support/request` },

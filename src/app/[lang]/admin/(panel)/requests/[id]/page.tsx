@@ -91,7 +91,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/[lang]/a
     [f.domain, d.domains[req.domain as keyof typeof d.domains] ?? req.domain],
     [f.service, label(req.service)],
     [f.pageCount, req.pageCount ?? "—"],
-    [f.deadline, <span key="dl" className="inline-flex items-center gap-2">{formatDate(req.deadline, lang)} <DeadlineBadge deadline={req.deadline} status={req.status} d={d} /></span>],
+    [req.service.startsWith("plan:") ? d.plans.startDate : f.deadline, <span key="dl" className="inline-flex items-center gap-2">{formatDate(req.deadline, lang)} <DeadlineBadge deadline={req.deadline} status={req.status} d={d} /></span>],
     [f.documentLanguage, d.documentLanguages[req.documentLanguage as keyof typeof d.documentLanguages] ?? req.documentLanguage],
   ];
 
