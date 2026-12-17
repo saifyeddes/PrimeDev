@@ -7,7 +7,7 @@ export default function Steps({ title, steps }: { title: string; steps: { title:
         <Reveal>
           <h2 className="text-center text-3xl font-bold text-slate-900 sm:text-4xl">{title}</h2>
         </Reveal>
-        <ol className="relative mt-14 grid grid-cols-1 gap-8 md:grid-cols-4">
+        <ol className={`relative mt-14 grid grid-cols-1 gap-8 ${steps.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
           <div className="absolute top-7 right-[12%] left-[12%] hidden h-0.5 bg-gradient-to-r from-brand-200 via-brand-400 to-brand-200 md:block" aria-hidden />
           {steps.map((s, i) => (
             <Reveal as="li" key={s.title} delay={i * 140} className="relative text-center">

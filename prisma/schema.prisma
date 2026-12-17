@@ -319,9 +319,14 @@ model InternshipOffer {
   titleFr       String
   titleEn       String?
   titleAr       String?
+  // Lines starting with "- " are shown as the list of missions
   descriptionFr String
   descriptionEn String?
   descriptionAr String?
+  // Short badges separated by commas (e.g. "3 mois, À distance"), optional
+  infoFr        String?
+  infoEn        String?
+  infoAr        String?
   // Comma-separated, same in every language (e.g. "Python, SQL")
   skills        String   @default("")
   active        Boolean  @default(true)
@@ -341,9 +346,10 @@ model InternshipApplication {
   fullName      String
   email         String
   phone         String
-  university    String
-  academicLevel String
-  specialty     String
+  // Asked on the first version of the form only; the CV tells the rest.
+  university    String?
+  academicLevel String?
+  specialty     String?
   message       String?
   locale        String           @default("fr")
   // NEW | REVIEWING | INTERVIEW | ACCEPTED | REJECTED

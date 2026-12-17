@@ -124,27 +124,34 @@ const internships = [
   {
     slug: "stagiaire-ia",
     titleFr: "Stagiaire IA", titleEn: "AI intern", titleAr: "متربّص في الذكاء الاصطناعي",
-    descriptionFr: "Vous participez à la création de solutions d'intelligence artificielle : préparer les données, entraîner et tester des modèles, puis les intégrer dans une application.",
-    descriptionEn: "You help build artificial intelligence solutions: prepare the data, train and test models, then integrate them into an application.",
-    descriptionAr: "تشارك في تطوير حلول الذكاء الاصطناعي: إعداد البيانات، تدريب النماذج واختبارها، ثم دمجها في تطبيق.",
+    descriptionFr: "Donnez vie à l'intelligence artificielle : passez de la théorie à de vrais modèles qui fonctionnent.\n- Préparer les données\n- Entraîner et tester des modèles\n- Intégrer l'IA dans une application",
+    descriptionEn: "Bring artificial intelligence to life: go from theory to real models that work.\n- Prepare the data\n- Train and test models\n- Integrate AI into an application",
+    descriptionAr: "اجعل الذكاء الاصطناعي واقعًا: انتقل من النظري إلى نماذج حقيقية تعمل.\n- إعداد البيانات\n- تدريب النماذج واختبارها\n- دمج الذكاء الاصطناعي في تطبيق",
     skills: "Python, Machine Learning, Deep Learning, NLP",
   },
   {
     slug: "stagiaire-data",
     titleFr: "Stagiaire Data", titleEn: "Data intern", titleAr: "متربّص في البيانات",
-    descriptionFr: "Vous participez à des projets de données : collecter et nettoyer les données, les analyser, puis présenter les résultats dans des tableaux de bord clairs.",
-    descriptionEn: "You take part in data projects: collect and clean the data, analyse it, then present the results in clear dashboards.",
-    descriptionAr: "تشارك في مشاريع البيانات: جمع البيانات وتنظيفها، تحليلها، ثم عرض النتائج في لوحات قيادة واضحة.",
+    descriptionFr: "Faites parler les données : transformez des chiffres bruts en réponses claires et utiles.\n- Collecter et nettoyer les données\n- Analyser et trouver les tendances\n- Créer des tableaux de bord clairs",
+    descriptionEn: "Make data speak: turn raw numbers into clear, useful answers.\n- Collect and clean the data\n- Analyse it and find the trends\n- Build clear dashboards",
+    descriptionAr: "اجعل البيانات تتكلّم: حوّل الأرقام الخام إلى إجابات واضحة ومفيدة.\n- جمع البيانات وتنظيفها\n- تحليلها واكتشاف الاتجاهات\n- إنشاء لوحات قيادة واضحة",
     skills: "Python, SQL, Power BI, Excel",
   },
   {
     slug: "stagiaire-developpement-web",
     titleFr: "Stagiaire développement web", titleEn: "Web development intern", titleAr: "متربّص في تطوير الويب",
-    descriptionFr: "Vous participez au développement de sites et d'applications web : créer les pages, développer les fonctionnalités, tester et corriger.",
-    descriptionEn: "You help develop websites and web applications: build the pages, develop the features, test and fix.",
-    descriptionAr: "تشارك في تطوير المواقع وتطبيقات الويب: إنشاء الصفحات، تطوير الوظائف، الاختبار والتصحيح.",
+    descriptionFr: "Créez des sites et des applications que l'on a envie d'utiliser, de la première ligne de code à la mise en ligne.\n- Créer des pages modernes et rapides\n- Développer de nouvelles fonctionnalités\n- Tester, corriger et mettre en ligne",
+    descriptionEn: "Build websites and apps people enjoy using, from the first line of code to going live.\n- Build modern, fast pages\n- Develop new features\n- Test, fix and put online",
+    descriptionAr: "أنشئ مواقع وتطبيقات يستمتع الناس باستعمالها، من أول سطر برمجي إلى النشر.\n- إنشاء صفحات حديثة وسريعة\n- تطوير وظائف جديدة\n- الاختبار والتصحيح والنشر",
     skills: "HTML, CSS, JavaScript, React, Git",
   },
+];
+
+/** French texts published on 17 December 2026, in the order of the offers above. */
+const firstDescriptions = [
+  "Vous participez à la création de solutions d'intelligence artificielle : préparer les données, entraîner et tester des modèles, puis les intégrer dans une application.",
+  "Vous participez à des projets de données : collecter et nettoyer les données, les analyser, puis présenter les résultats dans des tableaux de bord clairs.",
+  "Vous participez au développement de sites et d'applications web : créer les pages, développer les fonctionnalités, tester et corriger.",
 ];
 
 async function main() {
@@ -153,6 +160,13 @@ async function main() {
   // Only when there are none: a deleted offer does not come back at the next deploy.
   if ((await prisma.internshipOffer.count()) === 0) {
     await prisma.internshipOffer.createMany({ data: internships.map((o, i) => ({ ...o, sortOrder: i + 1 })) });
+  }
+  // Replaces the very first descriptions, unless they were edited in the admin.
+  for (const [i, { slug, descriptionFr, descriptionEn, descriptionAr }] of internships.entries()) {
+    await prisma.internshipOffer.updateMany({
+      where: { slug, descriptionFr: firstDescriptions[i] },
+      data: { descriptionFr, descriptionEn, descriptionAr },
+    });
   }
 
   let order = 0;

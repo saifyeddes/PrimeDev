@@ -31,6 +31,7 @@ export default async function InternshipsAdminPage({ params }: PageProps<"/[lang
           <div key={l} className="space-y-3">
             <label className="label">{a.name} ({l.toUpperCase()})<input name={`title${l}`} required={l === "Fr"} maxLength={150} dir={l === "Ar" ? "rtl" : "ltr"} defaultValue={o?.[`title${l}`] ?? ""} className="input mt-1" /></label>
             <label className="label">{a.description} ({l.toUpperCase()})<textarea name={`description${l}`} required={l === "Fr"} rows={5} maxLength={3000} dir={l === "Ar" ? "rtl" : "ltr"} defaultValue={o?.[`description${l}`] ?? ""} className="input mt-1" /></label>
+            <label className="label">{a.info} ({l.toUpperCase()})<input name={`info${l}`} maxLength={150} dir={l === "Ar" ? "rtl" : "ltr"} defaultValue={o?.[`info${l}`] ?? ""} className="input mt-1" /></label>
           </div>
         ))}
       </div>

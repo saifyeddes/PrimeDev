@@ -33,7 +33,7 @@ export default async function ApplicationsPage({ params, searchParams }: PagePro
   if (offer) where.offerId = offer;
   if (q) {
     const contains = { contains: q, mode: "insensitive" as const };
-    where.OR = [{ fullName: contains }, { email: contains }, { phone: contains }, { reference: contains }, { university: contains }];
+    where.OR = [{ fullName: contains }, { email: contains }, { phone: contains }, { reference: contains }];
   }
 
   const [applications, offers] = await Promise.all([
@@ -84,9 +84,13 @@ export default async function ApplicationsPage({ params, searchParams }: PagePro
                 <dd className="break-words"><a href={`mailto:${x.email}`} dir="ltr" className="text-link-bright hover:underline">{x.email}</a></dd>
                 <dd><a href={`tel:${x.phone}`} dir="ltr" className="text-link-bright hover:underline">{x.phone}</a></dd>
               </div>
-              <div className="min-w-0"><dt className="text-xs text-slate-500">{f.university}</dt><dd className="break-words">{x.university}</dd></div>
-              <div className="min-w-0"><dt className="text-xs text-slate-500">{f.academicLevel}</dt><dd>{d.academicLevels[x.academicLevel as keyof typeof d.academicLevels] ?? x.academicLevel}</dd></div>
-              <div className="min-w-0"><dt className="text-xs text-slate-500">{f.specialty}</dt><dd className="break-words">{x.specialty}</dd></div>
+              {[
+                [f.university, x.university],
+                [f.academicLevel, x.academicLevel && (d.academicLevels[x.academicLevel as keyof typeof d.academicLevels] ?? x.academicLevel)],
+                [f.specialty, x.specialty],
+              ].map(([label, value]) => value && (
+                <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words">{value}</dd></div>
+              ))}
             </dl>
             {x.message && <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm break-words whitespace-pre-line" dir="auto">{x.message}</p>}
 

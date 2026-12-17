@@ -582,6 +582,9 @@ export async function saveInternship(fd: FormData) {
     descriptionFr: long("descriptionFr") ?? "",
     descriptionEn: long("descriptionEn"),
     descriptionAr: long("descriptionAr"),
+    infoFr: short("infoFr"),
+    infoEn: short("infoEn"),
+    infoAr: short("infoAr"),
     skills: str(fd, "skills").slice(0, 300),
     active: bool(fd, "active"),
   };

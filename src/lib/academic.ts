@@ -108,6 +108,16 @@ export const CV_EXTENSIONS = [".pdf", ".doc", ".docx"];
 export const MAX_CV_SIZE = 3 * 1024 * 1024;
 
 /** "Python, SQL" -> ["Python", "SQL"] */
-export function skillList(skills: string): string[] {
-  return [...new Set(skills.split(/[,،]/).map((s) => s.trim()).filter(Boolean))];
+export function commaList(text: string): string[] {
+  return [...new Set(text.split(/[,،]/).map((s) => s.trim()).filter(Boolean))];
+}
+
+/** Splits an offer description into its text and its missions (lines starting with "-"). */
+export function offerContent(description: string): { intro: string; missions: string[] } {
+  const lines = description.split(/\r?\n/);
+  const isMission = (l: string) => /^\s*[-•]\s*\S/.test(l);
+  return {
+    intro: lines.filter((l) => !isMission(l)).join("\n").trim(),
+    missions: lines.filter(isMission).map((l) => l.replace(/^\s*[-•]\s*/, "").trim()),
+  };
 }

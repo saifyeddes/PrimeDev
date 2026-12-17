@@ -19,9 +19,7 @@ export async function POST(req: Request) {
 
   const errors: Record<string, FieldError> = {};
   const parsed = applicationSchema.safeParse(
-    Object.fromEntries(
-      ["fullName", "email", "phone", "university", "academicLevel", "specialty", "message"].map((k) => [k, form.get(k) ?? undefined]),
-    ),
+    Object.fromEntries(["fullName", "email", "phone"].map((k) => [k, form.get(k) ?? undefined])),
   );
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -44,12 +42,10 @@ export async function POST(req: Request) {
   if (!offer) return NextResponse.json({ ok: false, error: "generic" }, { status: 404 });
 
   const localeRaw = String(form.get("locale") ?? "");
-  const { message, email, ...contact } = parsed.data;
   const { reference } = await prisma.internshipApplication.create({
     data: {
-      ...contact,
-      email: email.toLowerCase(),
-      message: message || null,
+      ...parsed.data,
+      email: parsed.data.email.toLowerCase(),
       reference: newApplicationReference(),
       offerId: offer.id,
       offerTitle: offer.titleFr,

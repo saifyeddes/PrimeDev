@@ -50,15 +50,11 @@ export const projectRequestSchema = z.object({
   consent: z.literal("on", { message: "consent" }),
 });
 
-/** Internship application. */
+/** Internship application: kept very short, the CV tells the rest. */
 export const applicationSchema = z.object({
   fullName: contact.fullName,
   email: contact.email,
   phone: contact.phone,
-  university: contact.university,
-  academicLevel: contact.academicLevel,
-  specialty: contact.specialty,
-  message: z.string().trim().max(3000, "required").optional(),
 });
 
 export function validateCv(file: File | null): FieldError | null {
