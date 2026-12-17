@@ -34,6 +34,7 @@ export default function SiteFooter({ lang, d }: { lang: Locale; d: Dictionary })
             <li><Link href={`/${lang}`} className="link-underline hover:text-white">{d.common.nav.home}</Link></li>
             <li><Link href={`/${lang}/academic-support`} className="link-underline hover:text-white">{d.common.nav.academicSupport}</Link></li>
             <li><Link href={`/${lang}/academic-support#packages`} className="link-underline hover:text-white">{d.common.nav.packages}</Link></li>
+            <li><Link href={`/${lang}/stage`} className="link-underline hover:text-white">{d.common.nav.internships}</Link></li>
             <li><Link href={`/${lang}/academic-support/request`} className="link-underline hover:text-white">{d.common.nav.requestQuote}</Link></li>
           </ul>
         </div>

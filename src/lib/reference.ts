@@ -19,6 +19,11 @@ export function newRequestReference(now = new Date()): string {
   return `PDA-${y}${m}${d}-${randomCode(5)}`;
 }
 
+/** e.g. STG-261217-7KQ4M (internship application) */
+export function newApplicationReference(now = new Date()): string {
+  return newRequestReference(now).replace("PDA", "STG");
+}
+
 /** e.g. DEV-2612-4H7KQ */
 export function newQuotationNumber(now = new Date()): string {
   const y = String(now.getFullYear()).slice(2);

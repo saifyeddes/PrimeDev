@@ -2,8 +2,10 @@ import { z } from "zod";
 import {
   ACADEMIC_LEVELS,
   ALLOWED_EXTENSIONS,
+  CV_EXTENSIONS,
   DOMAINS,
   MAX_FILE_SIZE,
+  MAX_CV_SIZE,
   MAX_FILES,
 } from "./academic";
 
@@ -47,6 +49,23 @@ export const projectRequestSchema = z.object({
   description: z.string({ message: "required" }).trim().min(10, "required").max(5000, "required"),
   consent: z.literal("on", { message: "consent" }),
 });
+
+/** Internship application. */
+export const applicationSchema = z.object({
+  fullName: contact.fullName,
+  email: contact.email,
+  phone: contact.phone,
+  university: contact.university,
+  academicLevel: contact.academicLevel,
+  specialty: contact.specialty,
+  message: z.string().trim().max(3000, "required").optional(),
+});
+
+export function validateCv(file: File | null): FieldError | null {
+  if (!file || file.size === 0) return "required";
+  if (file.size > MAX_CV_SIZE) return "fileTooLarge";
+  return CV_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext)) ? null : "fileType";
+}
 
 export function validateFiles(files: File[]): FieldError | null {
   if (files.length > MAX_FILES) return "tooManyFiles";

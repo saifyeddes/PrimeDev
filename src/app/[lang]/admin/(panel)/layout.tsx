@@ -24,6 +24,8 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
     { href: `${base}/requests`, label: n.requests },
     { href: `${base}/students/1`, label: n.students1 },
     { href: `${base}/students/2`, label: n.students2 },
+    { href: `${base}/applications`, label: n.applications },
+    { href: `${base}/internships`, label: n.internships },
     { href: `${base}/projects`, label: n.projects },
     { href: `${base}/credentials/certifications`, label: n.certifications },
     { href: `${base}/credentials/attestations`, label: n.attestations },

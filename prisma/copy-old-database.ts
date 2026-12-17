@@ -1,10 +1,14 @@
 import { PrismaClient } from "@prisma/client";
 
+/** Uploaded files: read one at a time to spare the memory, sorted by their own key. */
+const BLOB_KEYS: Record<string, string> = { requestFileBlob: "fileId", internshipCv: "applicationId" };
+
 /** Parents before children, so that every link finds its target. */
 const MODELS = [
   "adminUser", "serviceItem", "package", "pricingSettings", "promotion", "specialist", "supportPlan",
   "clientProject", "academicRequest", "requestFile", "requestFileBlob", "requestNote", "quotation",
   "payment", "requestMessage", "statusChange", "testimonial", "credential",
+  "internshipOffer", "internshipApplication", "internshipCv",
 ] as const;
 
 type Table = {
@@ -31,9 +35,8 @@ export async function copyOldDatabase(target: PrismaClient) {
     // All or nothing: a failed copy leaves the new database empty and stops the deploy.
     await target.$transaction(async (tx) => {
       for (const model of MODELS) {
-        // Uploaded files are read one at a time to spare the memory.
-        const take = model === "requestFileBlob" ? 1 : 500;
-        const orderBy = model === "requestFileBlob" ? { fileId: "asc" } : { id: "asc" };
+        const take = model in BLOB_KEYS ? 1 : 500;
+        const orderBy = { [BLOB_KEYS[model] ?? "id"]: "asc" };
         const total = await table(old, model).count();
         for (let skip = 0; skip < total; skip += take) {
           await table(tx, model).createMany({ data: await table(old, model).findMany({ skip, take, orderBy }) });

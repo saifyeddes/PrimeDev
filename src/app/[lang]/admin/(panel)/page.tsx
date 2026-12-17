@@ -15,7 +15,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/admin
   const now = new Date();
   const in7 = new Date(now.getTime() + 7 * 86_400_000);
 
-  const [total, open, fresh, dueSoon, overdue, grouped, payments, upcoming, latest, settings, students1, projects, certifications, attestations] = await Promise.all([
+  const [total, open, fresh, dueSoon, overdue, grouped, payments, upcoming, latest, settings, students1, projects, certifications, attestations, applications] = await Promise.all([
     prisma.academicRequest.count(),
     prisma.academicRequest.count({ where: { status: { in: OPEN_STATUSES } } }),
     prisma.academicRequest.count({ where: { status: "NEW" } }),
@@ -37,6 +37,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/admin
     }),
     prisma.credential.count({ where: { type: "CERTIFICATION" } }),
     prisma.credential.count({ where: { type: "ATTESTATION" } }),
+    prisma.internshipApplication.count(),
   ]);
   const counts = Object.fromEntries(grouped.map((g) => [g.status, g._count._all]));
   const base = `/${lang}/admin/requests`;
@@ -46,6 +47,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/admin
   const shortcuts = [
     { label: n.students1, value: students1, href: `${root}/students/1` },
     { label: n.students2, value: total - students1, href: `${root}/students/2` },
+    { label: n.applications, value: applications, href: `${root}/applications` },
     { label: n.projects, value: projects.filter((p) => p._count.requests < p.places).length, href: `${root}/projects` },
     { label: n.certifications, value: certifications, href: `${root}/credentials/certifications` },
     { label: n.attestations, value: attestations, href: `${root}/credentials/attestations` },
@@ -63,7 +65,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/admin
   return (
     <div className="space-y-8">
       <h2 className="text-2xl font-bold">{n.dashboard}</h2>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {shortcuts.map((x) => (
           <Link key={x.href} href={x.href} className="rounded-2xl bg-brand-900 p-5 text-white transition hover:bg-brand-800">
             <p className="text-3xl font-bold">{x.value}</p>

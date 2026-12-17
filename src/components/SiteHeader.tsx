@@ -35,6 +35,7 @@ export default function SiteHeader({ lang, d }: { lang: Locale; d: Dictionary })
     { href: `/${lang}/academic-support`, label: d.common.nav.academicSupport },
     { href: `/${lang}#tarifs`, label: d.common.nav.pricing },
     { href: `/${lang}/academic-support#packages`, label: d.common.nav.packages },
+    { href: `/${lang}/stage`, label: d.common.nav.internships },
   ];
   const isActive = (href: string, exact?: boolean) =>
     !href.includes("#") && (exact ? pathname === href : pathname.startsWith(href));

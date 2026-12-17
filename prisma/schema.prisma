@@ -311,3 +311,54 @@ model Credential {
 
   @@unique([requestId, type])
 }
+
+// Internship offers shown on the Stage page. English and Arabic fall back to French.
+model InternshipOffer {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  titleFr       String
+  titleEn       String?
+  titleAr       String?
+  descriptionFr String
+  descriptionEn String?
+  descriptionAr String?
+  // Comma-separated, same in every language (e.g. "Python, SQL")
+  skills        String   @default("")
+  active        Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  applications InternshipApplication[]
+}
+
+model InternshipApplication {
+  id            String           @id @default(cuid())
+  reference     String           @unique
+  offerId       String?
+  offer         InternshipOffer? @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  // French title at the time of the application, kept if the offer is deleted
+  offerTitle    String
+  fullName      String
+  email         String
+  phone         String
+  university    String
+  academicLevel String
+  specialty     String
+  message       String?
+  locale        String           @default("fr")
+  // NEW | REVIEWING | INTERVIEW | ACCEPTED | REJECTED
+  status        String           @default("NEW")
+  cvName        String
+  cvSize        Int
+  createdAt     DateTime         @default(now())
+  cv            InternshipCv?
+
+  @@index([status])
+}
+
+/// CV contents, kept apart so listings never load them.
+model InternshipCv {
+  applicationId String                @id
+  application   InternshipApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  data          Bytes
+}

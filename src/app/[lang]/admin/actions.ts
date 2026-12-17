@@ -6,10 +6,11 @@ import { prisma } from "@/lib/db";
 import { getAdmin, login, logout, type AdminSession } from "@/lib/auth";
 import { sendMail, teamEmail } from "@/lib/mailer";
 import { quotationEmail, statusUpdateEmail, studentMessageEmail } from "@/lib/emails";
-import { newCredentialNumber, newQuotationNumber, newToken } from "@/lib/reference";
+import { newCredentialNumber, newQuotationNumber, newToken, randomCode } from "@/lib/reference";
 import { calculateQuote, complexityMultiplier, urgencyMultiplier, basePriceFor } from "@/lib/pricing";
 import { getPricingSettings } from "@/lib/catalogue";
 import {
+  APPLICATION_STATUSES,
   COMPLEXITIES,
   CREDENTIAL_TYPES,
   PAYMENT_METHODS,
@@ -562,5 +563,56 @@ export async function issueCredential(fd: FormData) {
 export async function deleteCredential(fd: FormData) {
   const { lang } = await guard(fd);
   await prisma.credential.delete({ where: { id: str(fd, "credentialId") } }).catch(() => null);
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+// ---------------------------------------------------------------------------
+// internships
+// ---------------------------------------------------------------------------
+
+export async function saveInternship(fd: FormData) {
+  const { lang } = await guard(fd);
+  const id = optStr(fd, "offerId");
+  const short = (key: string) => optStr(fd, key)?.slice(0, 150) ?? null;
+  const long = (key: string) => optStr(fd, key)?.slice(0, 3000) ?? null;
+  const data = {
+    titleFr: short("titleFr") ?? "",
+    titleEn: short("titleEn"),
+    titleAr: short("titleAr"),
+    descriptionFr: long("descriptionFr") ?? "",
+    descriptionEn: long("descriptionEn"),
+    descriptionAr: long("descriptionAr"),
+    skills: str(fd, "skills").slice(0, 300),
+    active: bool(fd, "active"),
+  };
+  if (!data.titleFr || !data.descriptionFr) return;
+  if (id) {
+    await prisma.internshipOffer.update({ where: { id }, data });
+  } else {
+    const name = data.titleFr.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60);
+    const slug = `${name || "stage"}-${randomCode(4).toLowerCase()}`;
+    await prisma.internshipOffer.create({ data: { ...data, slug, sortOrder: (await prisma.internshipOffer.count()) + 1 } });
+  }
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+/** Applications already received are kept. */
+export async function deleteInternship(fd: FormData) {
+  const { lang } = await guard(fd);
+  await prisma.internshipOffer.delete({ where: { id: str(fd, "offerId") } }).catch(() => null);
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+export async function updateApplication(fd: FormData) {
+  const { lang } = await guard(fd);
+  const status = str(fd, "status");
+  if (!(APPLICATION_STATUSES as readonly string[]).includes(status)) return;
+  await prisma.internshipApplication.update({ where: { id: str(fd, "id") }, data: { status } }).catch(() => null);
+  revalidatePath(`/${lang}/admin`, "layout");
+}
+
+export async function deleteApplication(fd: FormData) {
+  const { lang } = await guard(fd);
+  await prisma.internshipApplication.delete({ where: { id: str(fd, "id") } }).catch(() => null);
   revalidatePath(`/${lang}/admin`, "layout");
 }

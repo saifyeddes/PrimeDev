@@ -32,3 +32,17 @@ export async function readUpload(storedName: string): Promise<Buffer> {
 export function storeInDatabase(): boolean {
   return process.env.UPLOAD_STORAGE === "database";
 }
+
+/** Always a download, never shown in the browser: the file comes from a visitor. */
+export function downloadResponse(name: string, data: Buffer): Response {
+  const ascii = name.replace(/[^\x20-\x7E]/g, "_").replace(/"/g, "");
+  return new Response(new Uint8Array(data), {
+    headers: {
+      "Content-Type": "application/octet-stream",
+      "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      "Content-Length": String(data.length),
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store",
+    },
+  });
+}

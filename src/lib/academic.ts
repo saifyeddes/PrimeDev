@@ -101,3 +101,13 @@ export const ALLOWED_EXTENSIONS = [
   ".jpg",
   ".jpeg",
 ];
+
+/** Internship applications */
+export const APPLICATION_STATUSES = ["NEW", "REVIEWING", "INTERVIEW", "ACCEPTED", "REJECTED"] as const;
+export const CV_EXTENSIONS = [".pdf", ".doc", ".docx"];
+export const MAX_CV_SIZE = 3 * 1024 * 1024;
+
+/** "Python, SQL" -> ["Python", "SQL"] */
+export function skillList(skills: string): string[] {
+  return [...new Set(skills.split(/[,،]/).map((s) => s.trim()).filter(Boolean))];
+}

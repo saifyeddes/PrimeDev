@@ -119,8 +119,41 @@ function hashPassword(password: string): string {
   return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
 
+/** First internship offers; edited afterwards in the admin. */
+const internships = [
+  {
+    slug: "stagiaire-ia",
+    titleFr: "Stagiaire IA", titleEn: "AI intern", titleAr: "متربّص في الذكاء الاصطناعي",
+    descriptionFr: "Vous participez à la création de solutions d'intelligence artificielle : préparer les données, entraîner et tester des modèles, puis les intégrer dans une application.",
+    descriptionEn: "You help build artificial intelligence solutions: prepare the data, train and test models, then integrate them into an application.",
+    descriptionAr: "تشارك في تطوير حلول الذكاء الاصطناعي: إعداد البيانات، تدريب النماذج واختبارها، ثم دمجها في تطبيق.",
+    skills: "Python, Machine Learning, Deep Learning, NLP",
+  },
+  {
+    slug: "stagiaire-data",
+    titleFr: "Stagiaire Data", titleEn: "Data intern", titleAr: "متربّص في البيانات",
+    descriptionFr: "Vous participez à des projets de données : collecter et nettoyer les données, les analyser, puis présenter les résultats dans des tableaux de bord clairs.",
+    descriptionEn: "You take part in data projects: collect and clean the data, analyse it, then present the results in clear dashboards.",
+    descriptionAr: "تشارك في مشاريع البيانات: جمع البيانات وتنظيفها، تحليلها، ثم عرض النتائج في لوحات قيادة واضحة.",
+    skills: "Python, SQL, Power BI, Excel",
+  },
+  {
+    slug: "stagiaire-developpement-web",
+    titleFr: "Stagiaire développement web", titleEn: "Web development intern", titleAr: "متربّص في تطوير الويب",
+    descriptionFr: "Vous participez au développement de sites et d'applications web : créer les pages, développer les fonctionnalités, tester et corriger.",
+    descriptionEn: "You help develop websites and web applications: build the pages, develop the features, test and fix.",
+    descriptionAr: "تشارك في تطوير المواقع وتطبيقات الويب: إنشاء الصفحات، تطوير الوظائف، الاختبار والتصحيح.",
+    skills: "HTML, CSS, JavaScript, React, Git",
+  },
+];
+
 async function main() {
   await copyOldDatabase(prisma);
+
+  // Only when there are none: a deleted offer does not come back at the next deploy.
+  if ((await prisma.internshipOffer.count()) === 0) {
+    await prisma.internshipOffer.createMany({ data: internships.map((o, i) => ({ ...o, sortOrder: i + 1 })) });
+  }
 
   let order = 0;
   for (const [category, items] of Object.entries(catalogue)) {
